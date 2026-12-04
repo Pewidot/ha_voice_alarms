@@ -8,10 +8,38 @@ actions below matters.
 
 from __future__ import annotations
 
-ACTIONS = ("stop", "snooze", "next", "list", "delete_all", "delete", "set")
+ALARM_ACTIONS = ("stop", "snooze", "next", "list", "delete_all", "delete", "set")
+# Registered while timers are on. They take precedence over the built-in
+# timer sentences of Home Assistant.
+TIMER_ACTIONS = ("timer_cancel", "timer_status", "timer_set")
+# A plain "stop" while an alarm or timer rings. Only registered while
+# something rings, otherwise "stop" stays with Home Assistant (media).
+RING_STOP = "ring_stop"
 
 SENTENCES: dict[str, dict[str, list[str]]] = {
     "en": {
+        "ring_stop": [
+            "(stop|stop it|enough|quiet|be quiet|silence|shut up|turn it off|off|dismiss|cancel|ok stop|okay stop)",
+        ],
+        "timer_cancel": [
+            "(cancel|stop|delete|remove|end|clear|turn off) [the|my|that] timer",
+            "(cancel|stop|delete|remove|end|clear|turn off) [all] [of] [the|my] timers",
+            "(cancel|stop|delete|remove|end|turn off) [the|my] {name} timer",
+        ],
+        "timer_status": [
+            "how (much time|long) is left [on] [the|my] (timer|timers)",
+            "how (much time|long) (does|do) [the|my] (timer|timers) have left",
+            "how long (until|till) [the|my] timer (is done|goes off|ends|rings)",
+            "(what's|what is|check) [the|my] timer [status]",
+            "time left [on] [the|my] (timer|timers)",
+            "how (much time|long) is left on [the|my] {name} timer",
+        ],
+        "timer_set": [
+            "(set|start|create|make|add) [me] [a|an|the] [new] timer (for|of|on) {duration}",
+            "(set|start|create|make|add) [me] (a|an) {duration} timer",
+            "(set|start|create|make|add) [me] [a|an|the] [new] {name} timer (for|of|on) {duration}",
+            "timer (for|of) {duration}",
+        ],
         "stop": [
             "(stop|dismiss|silence|end|turn off|shut off) [the|my|that] alarm[s]",
             "alarm (off|stop)",
@@ -49,6 +77,27 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
         ],
     },
     "de": {
+        "ring_stop": [
+            "(stopp|stop|halt|aus|ruhe|hör auf|schluss|genug|aufhören|abbrechen|ausschalten|mach aus|sei still|still|es reicht|okay stopp|ok stopp)",
+        ],
+        "timer_cancel": [
+            "(stopp|stop|stoppe|beende|lösch|lösche|entfern|entferne|brich|breche) [den|meinen|die|meine|alle] [meine] Timer [ab]",
+            "Timer (abbrechen|stoppen|löschen|beenden|aus|ausschalten)",
+            "(schalt|schalte|mach|mache) [den] Timer aus",
+            "(stopp|stop|stoppe|beende|lösch|lösche|brich) [den|meinen] {name} Timer [ab]",
+        ],
+        "timer_status": [
+            "wie (lange|viel Zeit) (läuft|dauert|hat) [der|mein] Timer noch",
+            "wie viel Zeit (ist|bleibt) [noch] (auf dem|beim|im) Timer",
+            "wie lange noch",
+            "wie (lange|viel Zeit) (läuft|dauert|hat) [der|mein] {name} Timer noch",
+        ],
+        "timer_set": [
+            "(stell|stelle|setz|setze|start|starte|mach|mache|erstell|erstelle) [mir] [bitte] [einen|den|ein|eine] [neuen] Timer (auf|für|über|von) {duration}",
+            "(stell|stelle|setz|setze|start|starte|mach|mache|erstell|erstelle) [mir] [bitte] [einen|ein] {duration} Timer",
+            "(stell|stelle|setz|setze|start|starte|mach|mache|erstell|erstelle) [mir] [bitte] [einen|den|ein|eine] {name} Timer (auf|für|über|von) {duration}",
+            "Timer (auf|für|über) {duration}",
+        ],
         "stop": [
             "(stopp|stop|stoppe|beende) [den] (Wecker|Alarm)",
             "(Wecker|Alarm) (aus|stopp|stop|beenden|ausschalten|ausmachen)",
@@ -90,6 +139,21 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
         ],
     },
     "es": {
+        "ring_stop": [
+            "(para|parar|detente|detener|basta|silencio|apaga|apágalo|apagalo|stop|cállate|callate|ya está|ya esta|vale ya)",
+        ],
+        "timer_cancel": [
+            "(cancela|para|detén|deten|detener|borra|elimina|quita|apaga) [el|mi] temporizador",
+            "(cancela|para|detén|deten|borra|elimina|quita|apaga) [todos] [los|mis] temporizadores",
+            "(cancela|para|detén|deten|borra|elimina|quita|apaga) [el|mi] temporizador (de|del) {name}",
+        ],
+        "timer_status": [
+            "(cuánto|cuanto) [tiempo] (queda|le queda|falta|le falta) [al|en el|del|para el] [temporizador|temporizadores]",
+        ],
+        "timer_set": [
+            "(pon|ponme|programa|prográmame|programame|crea|créame|creame|activa|inicia|empieza|configura) [un] [nuevo] temporizador (de|para|por|a) {duration}",
+            "temporizador (de|para|por) {duration}",
+        ],
         "stop": [
             "(para|apaga|detén|deten|detener|parar|apagar|silencia|quita) [la] alarma",
             "ya estoy (despierto|despierta)",
@@ -124,6 +188,21 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
         ],
     },
     "fr": {
+        "ring_stop": [
+            "(stop|arrête|arrete|arrêtez|arretez|ça suffit|ca suffit|silence|tais toi|tais-toi|coupe|éteins|eteins|chut)",
+        ],
+        "timer_cancel": [
+            "(annule|annulez|arrête|arrete|arrêtez|arretez|stop|stoppe|supprime|supprimez|coupe|éteins|eteins) (le minuteur|mon minuteur|le timer|mon timer|les minuteurs|mes minuteurs|tous les minuteurs|les timers|mes timers)",
+        ],
+        "timer_status": [
+            "combien de temps (reste t il|reste-t-il|il reste|reste) [sur|au|pour] [le|mon] (minuteur|timer)",
+            "(où|ou) en est (le|mon) (minuteur|timer)",
+        ],
+        "timer_set": [
+            "(mets|mettez|lance|lancez|démarre|demarre|démarrez|demarrez|règle|regle|réglez|reglez|programme|programmez|crée|cree|créez|creez) [moi|-moi] [un] [nouveau] (minuteur|timer) (de|pour|sur) {duration}",
+            "(mets-moi|lance-moi|règle-moi|regle-moi) [un] (minuteur|timer) (de|pour|sur) {duration}",
+            "(minuteur|timer) (de|pour) {duration}",
+        ],
         "stop": [
             "(arrête|arrete|arrêtez|arretez|stop|stoppe|coupe|coupez|éteins|eteins) (l'alarme|le réveil|le reveil|la sonnerie|mon réveil|mon reveil|mon alarme)",
             "(alarme|réveil|reveil) (stop|off)",
@@ -158,6 +237,21 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
         ],
     },
     "it": {
+        "ring_stop": [
+            "(stop|ferma|fermati|basta|silenzio|spegni|zitto|zitta|smettila|ok basta)",
+        ],
+        "timer_cancel": [
+            "(cancella|ferma|stoppa|stop|elimina|annulla|togli|spegni|disattiva) [il|i] [mio|miei] timer",
+            "(cancella|ferma|stoppa|elimina|annulla|togli|spegni) tutti i [miei] timer",
+        ],
+        "timer_status": [
+            "quanto (tempo manca|manca|resta|tempo resta) [al|sul|del|nel] [mio] timer",
+            "quanto manca",
+        ],
+        "timer_set": [
+            "(imposta|metti|avvia|crea|programma|aggiungi|impostami|mettimi|fai partire) [un] [nuovo] timer (di|per|da) {duration}",
+            "timer (di|per|da) {duration}",
+        ],
         "stop": [
             "(ferma|spegni|stop|stoppa|disattiva|basta) [la] sveglia",
             "sveglia (stop|off)",
@@ -232,13 +326,27 @@ TEXTS: dict[str, dict] = {
         on_day="on {day}",
         joiner="and",
         time_preps=["for", "at"],
+        timer_default_name="Timer",
+        timer_set="Timer for {duration} started.",
+        timer_set_named="{name} timer for {duration} started.",
+        bad_duration="Sorry, I didn't get how long. Say for example: set a timer for 5 minutes.",
+        timer_none="No timer is running.",
+        timer_cancelled="Timer cancelled.",
+        timers_cancelled="Cancelled {count} timers.",
+        timer_not_found="I couldn't find a {name} timer.",
+        timer_left="{left} left.",
+        timer_left_named="The {name} timer has {left} left.",
+        timers_left="{count} timers are running: {items}.",
+        timer_stopped="Timer stopped.",
+        units=(("1 hour", "{n} hours"), ("1 minute", "{n} minutes"), ("1 second", "{n} seconds")),
+        name_fillers=["me", "a", "an", "the", "my", "new"],
     ),
     "de": dict(
         your_alarm="Dein Wecker",
         named_alarm="Der Wecker {name}",
         set="{alarm} klingelt {when} {at}.",
         no_speaker=" Dafür ist noch kein Lautsprecher eingerichtet. Wähle in den Einstellungen einen Standard-Lautsprecher.",
-        bad_time="Ich habe die Uhrzeit nicht verstanden. Sag zum Beispiel: stell einen Wecker für 7:30 Uhr.",
+        bad_time="Ich habe die Uhrzeit nicht verstanden. Sag zum Beispiel: stell einen Wecker für halb acht.",
         invalid_time="{text} ist keine gültige Uhrzeit.",
         single_day="Ich kann einen Wecker für das nächste Mal oder für feste Wochentage stellen. Sag zum Beispiel: stell einen Wecker jeden {day} um 7 Uhr.",
         list_none="Du hast keine Wecker gestellt.",
@@ -271,13 +379,27 @@ TEXTS: dict[str, dict] = {
         on_day="am {day}",
         joiner="und",
         time_preps=["für", "um", "auf"],
+        timer_default_name="Timer",
+        timer_set="Timer für {duration} gestartet.",
+        timer_set_named="Timer {name} für {duration} gestartet.",
+        bad_duration="Ich habe nicht verstanden, wie lange. Sag zum Beispiel: stell einen Timer auf 5 Minuten.",
+        timer_none="Gerade läuft kein Timer.",
+        timer_cancelled="Timer abgebrochen.",
+        timers_cancelled="{count} Timer abgebrochen.",
+        timer_not_found="Ich habe keinen Timer {name} gefunden.",
+        timer_left="Noch {left}.",
+        timer_left_named="Der Timer {name} läuft noch {left}.",
+        timers_left="Es laufen {count} Timer: {items}.",
+        timer_stopped="Timer gestoppt.",
+        units=(("eine Stunde", "{n} Stunden"), ("eine Minute", "{n} Minuten"), ("eine Sekunde", "{n} Sekunden")),
+        name_fillers=["mir", "bitte", "einen", "ein", "eine", "den", "neuen", "meinen"],
     ),
     "es": dict(
         your_alarm="Tu alarma",
         named_alarm="La alarma {name}",
         set="{alarm} sonará {when} {at}.",
         no_speaker=" Todavía no hay ningún altavoz para ella. Elige un altavoz predeterminado en los ajustes.",
-        bad_time="No entendí la hora. Di por ejemplo: pon una alarma a las 7:30.",
+        bad_time="No entendí la hora. Di por ejemplo: pon una alarma a las 7 y media.",
         invalid_time="{text} no es una hora válida.",
         single_day="Puedo poner una alarma para la próxima vez o para días que se repiten. Di por ejemplo: pon una alarma todos los {day} a las 7.",
         list_none="No tienes alarmas puestas.",
@@ -310,6 +432,20 @@ TEXTS: dict[str, dict] = {
         on_day="el {day}",
         joiner="y",
         time_preps=["para las", "para la", "a las", "a la", "para"],
+        timer_default_name="Temporizador",
+        timer_set="Temporizador de {duration} en marcha.",
+        timer_set_named="Temporizador {name} de {duration} en marcha.",
+        bad_duration="No entendí cuánto tiempo. Di por ejemplo: pon un temporizador de 5 minutos.",
+        timer_none="No hay ningún temporizador en marcha.",
+        timer_cancelled="Temporizador cancelado.",
+        timers_cancelled="{count} temporizadores cancelados.",
+        timer_not_found="No encontré ningún temporizador {name}.",
+        timer_left="Tiempo restante: {left}.",
+        timer_left_named="Temporizador {name}, tiempo restante: {left}.",
+        timers_left="Hay {count} temporizadores: {items}.",
+        timer_stopped="Temporizador detenido.",
+        units=(("una hora", "{n} horas"), ("un minuto", "{n} minutos"), ("un segundo", "{n} segundos")),
+        name_fillers=["un", "el", "mi", "nuevo"],
     ),
     "fr": dict(
         your_alarm="Votre alarme",
@@ -349,13 +485,27 @@ TEXTS: dict[str, dict] = {
         on_day="{day}",
         joiner="et",
         time_preps=["à", "a", "pour"],
+        timer_default_name="Minuteur",
+        timer_set="Minuteur de {duration} lancé.",
+        timer_set_named="Minuteur {name} de {duration} lancé.",
+        bad_duration="Je n'ai pas compris la durée. Dites par exemple : mets un minuteur de 5 minutes.",
+        timer_none="Aucun minuteur n'est en cours.",
+        timer_cancelled="Minuteur annulé.",
+        timers_cancelled="{count} minuteurs annulés.",
+        timer_not_found="Je n'ai trouvé aucun minuteur {name}.",
+        timer_left="Il reste {left}.",
+        timer_left_named="Il reste {left} sur le minuteur {name}.",
+        timers_left="{count} minuteurs sont en cours : {items}.",
+        timer_stopped="Minuteur arrêté.",
+        units=(("une heure", "{n} heures"), ("une minute", "{n} minutes"), ("une seconde", "{n} secondes")),
+        name_fillers=["un", "le", "mon", "nouveau", "moi"],
     ),
     "it": dict(
         your_alarm="La tua sveglia",
         named_alarm="La sveglia {name}",
         set="{alarm} suonerà {when} {at}.",
         no_speaker=" Non c'è ancora un altoparlante. Scegli un altoparlante predefinito nelle impostazioni.",
-        bad_time="Non ho capito l'ora. Di' ad esempio: imposta una sveglia alle 7:30.",
+        bad_time="Non ho capito l'ora. Di' ad esempio: imposta una sveglia alle 7 e mezza.",
         invalid_time="{text} non è un orario valido.",
         single_day="Posso impostare una sveglia per la prossima volta o per giorni che si ripetono. Di' ad esempio: imposta una sveglia ogni {day} alle 7.",
         list_none="Non hai sveglie impostate.",
@@ -388,23 +538,71 @@ TEXTS: dict[str, dict] = {
         on_day="{day}",
         joiner="e",
         time_preps=["per le", "alle", "per"],
+        timer_default_name="Timer",
+        timer_set="Timer di {duration} avviato.",
+        timer_set_named="Timer {name} di {duration} avviato.",
+        bad_duration="Non ho capito la durata. Di' ad esempio: imposta un timer di 5 minuti.",
+        timer_none="Non c'è nessun timer attivo.",
+        timer_cancelled="Timer annullato.",
+        timers_cancelled="{count} timer annullati.",
+        timer_not_found="Non ho trovato nessun timer {name}.",
+        timer_left="Tempo rimanente: {left}.",
+        timer_left_named="Timer {name}, tempo rimanente: {left}.",
+        timers_left="Ci sono {count} timer: {items}.",
+        timer_stopped="Timer fermato.",
+        units=(("un'ora", "{n} ore"), ("un minuto", "{n} minuti"), ("un secondo", "{n} secondi")),
+        name_fillers=["un", "il", "mio", "nuovo"],
     ),
 }
 
 
-def at_time(lang: str, hour: int, minute: int) -> str:
-    """Say a time of day with its preposition: "at 7:30 AM", "um 7:30 Uhr"."""
+def clock(lang: str, hour: int, minute: int) -> str:
+    """Say a time of day the way text to speech reads it well.
+
+    "15 Uhr 28" instead of "15:28 Uhr", "las 7 y 30", "7 h 5", "7 e 30".
+    """
     if lang == "en":
         suffix = "AM" if hour < 12 else "PM"
         h12 = hour % 12 or 12
-        return f"at {h12}:{minute:02d} {suffix}" if minute else f"at {h12} {suffix}"
+        return f"{h12}:{minute:02d} {suffix}" if minute else f"{h12} {suffix}"
     if lang == "de":
-        return f"um {hour}:{minute:02d} Uhr" if minute else f"um {hour} Uhr"
-    if lang == "es":
-        article = "a la" if hour == 1 else "a las"
-        return f"{article} {hour}:{minute:02d}" if minute else f"{article} {hour}"
+        return f"{hour} Uhr {minute}" if minute else f"{hour} Uhr"
     if lang == "fr":
-        return f"à {hour} h {minute:02d}" if minute else f"à {hour} h"
+        return f"{hour} h {minute}" if minute else f"{hour} h"
+    # es and it: "7 y 30", "7 e 30"
+    joiner = "y" if lang == "es" else "e"
+    return f"{hour} {joiner} {minute}" if minute else f"{hour}"
+
+
+def at_time(lang: str, hour: int, minute: int) -> str:
+    """Say a time of day with its preposition: "at 7:30 AM", "um 15 Uhr 28"."""
+    time = clock(lang, hour, minute)
+    if lang == "en":
+        return f"at {time}"
+    if lang == "de":
+        return f"um {time}"
+    if lang == "es":
+        return f"{'a la' if hour == 1 else 'a las'} {time}"
+    if lang == "fr":
+        return f"à {time}"
     # it
-    article = "all'" if hour == 1 else "alle "
-    return f"{article}{hour}:{minute:02d}" if minute else f"{article}{hour}"
+    return f"all'{time}" if hour == 1 else f"alle {time}"
+
+
+def say_duration(lang: str, seconds: int) -> str:
+    """Say a timer duration: "5 minutes", "eine Stunde und 30 Minuten"."""
+    text = TEXTS[lang]
+    hours, rest = divmod(max(seconds, 0), 3600)
+    minutes, secs = divmod(rest, 60)
+    if hours or minutes >= 10:
+        # Seconds do not matter for long timers
+        secs = 0
+    parts = []
+    for value, (one, many) in zip((hours, minutes, secs), text["units"], strict=True):
+        if value:
+            parts.append(one if value == 1 else many.format(n=value))
+    if not parts:
+        parts.append(text["units"][2][1].format(n=0))
+    if len(parts) == 1:
+        return parts[0]
+    return f"{', '.join(parts[:-1])} {text['joiner']} {parts[-1]}"

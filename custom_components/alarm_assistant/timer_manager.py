@@ -14,6 +14,7 @@ from .const import (
     SIGNAL_UPDATE,
 )
 from .led import KIND_TIMER, LedController
+from .ringing import async_keep_ringing
 from .sound import async_play_sound
 from .timer_storage import TimerStorage
 
@@ -28,20 +29,22 @@ class TimerManager:
         self.hass = hass
         self.led = led
         self.storage = TimerStorage()
-        self._led_off_timers = {}
         self._scheduled = {}
+        # Finished timers that still ring: id -> name and media player
+        self._ringing: dict[int, dict] = {}
+        self._ring_end = {}
+        self._ring_tasks = {}
 
     async def stop(self):
-        """Cancel running timers and pending LED resets, give the LED ring back."""
+        """Cancel running timers and ringing ones, give the LED ring back."""
         for cancel in self._scheduled.values():
             cancel()
         self._scheduled.clear()
         # Timers only live in memory. Without their callbacks they would
         # show as running forever, so end them.
         self.storage.cancel_all_timers()
-        for cancel in self._led_off_timers.values():
-            cancel()
-        self._led_off_timers.clear()
+        for timer_id in list(self._ringing):
+            await self._end_ringing(timer_id, stop_sound=False, notify=False)
         await self.led.async_release_all()
 
     def _notify(self) -> None:
@@ -76,6 +79,38 @@ class TimerManager:
         self._notify()
         return self.storage.get_timer(timer_id)
 
+    def ringing_timers(self) -> dict[int, dict]:
+        """Return the finished timers that still ring."""
+        return dict(self._ringing)
+
+    async def async_stop_ringing(self) -> int:
+        """Silence every ringing timer. Returns how many rang."""
+        ids = list(self._ringing)
+        for timer_id in ids:
+            await self._end_ringing(timer_id, stop_sound=True, notify=False)
+        if ids:
+            self._notify()
+        return len(ids)
+
+    async def _end_ringing(
+        self, timer_id: int, stop_sound: bool, notify: bool = True
+    ) -> None:
+        info = self._ringing.pop(timer_id, None)
+        if cancel := self._ring_end.pop(timer_id, None):
+            cancel()
+        if task := self._ring_tasks.pop(timer_id, None):
+            task.cancel()
+        await self.led.release(f"timer_{timer_id}")
+        if stop_sound and info and info.get("media_player"):
+            await self.hass.services.async_call(
+                "media_player",
+                "media_stop",
+                {"entity_id": info["media_player"]},
+                blocking=False,
+            )
+        if notify and info is not None:
+            self._notify()
+
     async def async_cancel_timers(self, timer_ids: list[int]) -> int:
         """Cancel timers. Returns how many were running."""
         count = 0
@@ -105,24 +140,36 @@ class TimerManager:
             config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
             media_player = timer_media_player or config_data.get(CONF_MEDIA_PLAYER)
 
-            # Play timer sound
+            # Ring (sound and LED) until stopped, at most for the set time
+            self._ringing[timer_id] = {"name": timer_name, "media_player": media_player}
             await self._play_timer_sound(timer_sound, media_player_override=timer_media_player)
-
-            # Show the timer on the LED ring for a while
             holder = f"timer_{timer_id}"
             await self.led.acquire(holder, KIND_TIMER, media_player)
 
-            async def led_off(now, holder=holder):
-                self._led_off_timers.pop(holder, None)
-                await self.led.release(holder)
+            async def ring_end(now, timer_id=timer_id):
+                self._ring_end.pop(timer_id, None)
+                await self._end_ringing(timer_id, stop_sound=True)
 
-            if cancel := self._led_off_timers.pop(holder, None):
+            if cancel := self._ring_end.pop(timer_id, None):
                 cancel()
-            self._led_off_timers[holder] = async_call_later(
+            self._ring_end[timer_id] = async_call_later(
                 self.hass,
                 config_data.get(CONF_TIMER_LED_DURATION, DEFAULT_TIMER_LED_DURATION),
-                led_off,
+                ring_end,
             )
+            if media_player:
+                self._ring_tasks[timer_id] = self.hass.async_create_background_task(
+                    async_keep_ringing(
+                        self.hass,
+                        media_player,
+                        lambda: timer_id in self._ringing,
+                        lambda: self._play_timer_sound(
+                            timer_sound, media_player_override=media_player
+                        ),
+                        lambda: self.led.refresh(holder),
+                    ),
+                    f"{DOMAIN}_timer_ringing_{timer_id}",
+                )
 
             # Send notification
             await self._send_notification(timer_name)

@@ -19,11 +19,11 @@ You have access to alarm management tools to help users set, list, and delete al
 """.strip()
 
 TIMER_PROMPT = """
-You also have access to timer tools:
+You also have access to timer tools. Use them for every timer request, not
+the built-in timer intents (HassStartTimer, HassCancelTimer, HassTimerStatus):
 - When a user asks to set a timer, use the set_timer tool
-- When a user asks what timers are running, use the list_timers tool
-- When a user asks to cancel a timer, use the cancel_timer tool
-- When a user asks to stop a timer, use the cancel_timer tool
+- When a user asks what timers are running or how much time is left, use the list_timers tool
+- When a user asks to cancel or stop a timer, use the cancel_timer tool
 """.strip()
 
 TARGET_PROMPT = (

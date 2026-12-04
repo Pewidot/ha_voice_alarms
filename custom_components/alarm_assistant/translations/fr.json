@@ -12,8 +12,8 @@
         },
         "data_description": {
           "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
-          "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
-          "voice_commands": "Créer, lister, supprimer, arrêter et reporter des alarmes à la voix en français, anglais, allemand, espagnol et italien, sans IA. Fonctionne avec Assist, et avec les agents IA quand le traitement local des commandes est préféré.",
+          "timer_enabled": "Minuteurs de cette intégration, avec ses sons et la LED. Si activé, les commandes vocales de minuteur vont à cette intégration au lieu des minuteurs intégrés de Home Assistant.",
+          "voice_commands": "Alarmes et minuteurs à la voix en français, anglais, allemand, espagnol et italien, sans IA. Fonctionne avec Assist, et avec les agents IA quand le traitement local des commandes est préféré.",
           "media_player_entity": "Utilisé quand l'alarme ou le minuteur n'a pas été créé sur un satellite avec son propre haut-parleur et qu'aucun haut-parleur n'a été nommé."
         },
         "sections": {
@@ -32,7 +32,11 @@
           "timers": {
             "name": "Minuteurs",
             "data": {
-              "timer_sound": "Son"
+              "timer_sound": "Son",
+              "timer_led_duration": "Durée de sonnerie du minuteur"
+            },
+            "data_description": {
+              "timer_led_duration": "Durée pendant laquelle un minuteur terminé sonne et allume la LED, sauf si vous dites « stop » avant."
             }
           },
           "sound": {
@@ -57,12 +61,10 @@
               "led_alarm_color": "Couleur des alarmes",
               "timer_led": "Utiliser pour les minuteurs",
               "timer_led_mode": "Effet des minuteurs",
-              "led_timer_color": "Couleur des minuteurs",
-              "timer_led_duration": "Durée d'éclairage après un minuteur"
+              "led_timer_color": "Couleur des minuteurs"
             },
             "data_description": {
-              "led_entity": "Entité lumière de l'anneau LED.",
-              "timer_led_duration": "Durée pendant laquelle la LED reste allumée à la fin d'un minuteur."
+              "led_entity": "Entité lumière de l'anneau LED."
             }
           }
         }
@@ -84,8 +86,8 @@
         },
         "data_description": {
           "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
-          "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
-          "voice_commands": "Créer, lister, supprimer, arrêter et reporter des alarmes à la voix en français, anglais, allemand, espagnol et italien, sans IA. Fonctionne avec Assist, et avec les agents IA quand le traitement local des commandes est préféré.",
+          "timer_enabled": "Minuteurs de cette intégration, avec ses sons et la LED. Si activé, les commandes vocales de minuteur vont à cette intégration au lieu des minuteurs intégrés de Home Assistant.",
+          "voice_commands": "Alarmes et minuteurs à la voix en français, anglais, allemand, espagnol et italien, sans IA. Fonctionne avec Assist, et avec les agents IA quand le traitement local des commandes est préféré.",
           "media_player_entity": "Utilisé quand l'alarme ou le minuteur n'a pas été créé sur un satellite avec son propre haut-parleur et qu'aucun haut-parleur n'a été nommé."
         },
         "sections": {
@@ -104,7 +106,11 @@
           "timers": {
             "name": "Minuteurs",
             "data": {
-              "timer_sound": "Son"
+              "timer_sound": "Son",
+              "timer_led_duration": "Durée de sonnerie du minuteur"
+            },
+            "data_description": {
+              "timer_led_duration": "Durée pendant laquelle un minuteur terminé sonne et allume la LED, sauf si vous dites « stop » avant."
             }
           },
           "sound": {
@@ -129,12 +135,10 @@
               "led_alarm_color": "Couleur des alarmes",
               "timer_led": "Utiliser pour les minuteurs",
               "timer_led_mode": "Effet des minuteurs",
-              "led_timer_color": "Couleur des minuteurs",
-              "timer_led_duration": "Durée d'éclairage après un minuteur"
+              "led_timer_color": "Couleur des minuteurs"
             },
             "data_description": {
-              "led_entity": "Entité lumière de l'anneau LED.",
-              "timer_led_duration": "Durée pendant laquelle la LED reste allumée à la fin d'un minuteur."
+              "led_entity": "Entité lumière de l'anneau LED."
             }
           }
         }

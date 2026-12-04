@@ -12,8 +12,8 @@
         },
         "data_description": {
           "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
-          "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
-          "voice_commands": "Imposta, elenca, elimina, ferma e posticipa le sveglie a voce in italiano, inglese, tedesco, spagnolo e francese, senza IA. Funziona con Assist e con gli agenti IA quando è preferita la gestione locale dei comandi.",
+          "timer_enabled": "Timer di questa integrazione, con i suoi suoni e il LED. Se attivo, i comandi vocali dei timer vanno a questa integrazione invece che ai timer integrati di Home Assistant.",
+          "voice_commands": "Sveglie e timer a voce in italiano, inglese, tedesco, spagnolo e francese, senza IA. Funziona con Assist e con gli agenti IA quando è preferita la gestione locale dei comandi.",
           "media_player_entity": "Usato quando la sveglia o il timer non è stato impostato su un satellite con altoparlante proprio e non è stato indicato nessun altoparlante."
         },
         "sections": {
@@ -32,7 +32,11 @@
           "timers": {
             "name": "Timer",
             "data": {
-              "timer_sound": "Suono"
+              "timer_sound": "Suono",
+              "timer_led_duration": "Il timer suona per"
+            },
+            "data_description": {
+              "timer_led_duration": "Per quanto tempo un timer finito suona e accende il LED, a meno che prima tu non dica «stop»."
             }
           },
           "sound": {
@@ -57,12 +61,10 @@
               "led_alarm_color": "Colore sveglie",
               "timer_led": "Usa per i timer",
               "timer_led_mode": "Effetto timer",
-              "led_timer_color": "Colore timer",
-              "timer_led_duration": "Durata della luce dopo un timer"
+              "led_timer_color": "Colore timer"
             },
             "data_description": {
-              "led_entity": "Entità luce dell'anello LED.",
-              "timer_led_duration": "Per quanto tempo il LED resta acceso alla fine di un timer."
+              "led_entity": "Entità luce dell'anello LED."
             }
           }
         }
@@ -84,8 +86,8 @@
         },
         "data_description": {
           "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
-          "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
-          "voice_commands": "Imposta, elenca, elimina, ferma e posticipa le sveglie a voce in italiano, inglese, tedesco, spagnolo e francese, senza IA. Funziona con Assist e con gli agenti IA quando è preferita la gestione locale dei comandi.",
+          "timer_enabled": "Timer di questa integrazione, con i suoi suoni e il LED. Se attivo, i comandi vocali dei timer vanno a questa integrazione invece che ai timer integrati di Home Assistant.",
+          "voice_commands": "Sveglie e timer a voce in italiano, inglese, tedesco, spagnolo e francese, senza IA. Funziona con Assist e con gli agenti IA quando è preferita la gestione locale dei comandi.",
           "media_player_entity": "Usato quando la sveglia o il timer non è stato impostato su un satellite con altoparlante proprio e non è stato indicato nessun altoparlante."
         },
         "sections": {
@@ -104,7 +106,11 @@
           "timers": {
             "name": "Timer",
             "data": {
-              "timer_sound": "Suono"
+              "timer_sound": "Suono",
+              "timer_led_duration": "Il timer suona per"
+            },
+            "data_description": {
+              "timer_led_duration": "Per quanto tempo un timer finito suona e accende il LED, a meno che prima tu non dica «stop»."
             }
           },
           "sound": {
@@ -129,12 +135,10 @@
               "led_alarm_color": "Colore sveglie",
               "timer_led": "Usa per i timer",
               "timer_led_mode": "Effetto timer",
-              "led_timer_color": "Colore timer",
-              "timer_led_duration": "Durata della luce dopo un timer"
+              "led_timer_color": "Colore timer"
             },
             "data_description": {
-              "led_entity": "Entità luce dell'anello LED.",
-              "timer_led_duration": "Per quanto tempo il LED resta acceso alla fine di un timer."
+              "led_entity": "Entità luce dell'anello LED."
             }
           }
         }

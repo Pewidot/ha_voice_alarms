@@ -483,3 +483,71 @@ def parse_minutes(text: str, lang: str) -> int | None:
     if match := re.search(rf"\b(\d{{1,3}})(?: (?:{_MINUTE_WORDS[lang]}))?\b", text):
         return int(match[1])
     return None
+
+
+# --- timer durations --------------------------------------------------------
+
+# hours, minutes, seconds
+_DURATION_UNITS = {
+    "en": (r"hours?|hrs?", r"minutes?|mins?", r"seconds?|secs?"),
+    "de": (r"stunden?|std", r"minuten?|min", r"sekunden?|sek"),
+    "es": (r"horas?", r"minutos?|min", r"segundos?|seg"),
+    "fr": (r"heures?|h", r"minutes?|min", r"secondes?|sec"),
+    "it": (r"or[ae]", r"minut[io]|min", r"second[io]|sec"),
+}
+
+# half an hour on its own, "and a half" after a number of units
+_DURATION_HALF = {
+    "en": (r"\bhalf (?:an )?hour\b", r"and a half"),
+    "de": (r"\b(?:1 )?halbe[n]? stunde\b", r"und (?:1 )?halb"),
+    "es": (r"\bmedia hora\b", r"y media"),
+    "fr": (r"\bdemi heure\b", r"et demie?"),
+    "it": (r"\bmezz ?ora\b", r"e mezz[ao]"),
+}
+
+# one and a half, as one word or as "one and a half" before the unit
+_ONE_AND_A_HALF = {
+    "en": r"1 and a half",
+    "de": r"anderthalb|eineinhalb|1 einhalb",
+    "es": r"1 y media",
+    "fr": r"1 et demie?",
+    "it": r"1 e mezz[ao]",
+}
+
+MAX_DURATION = 24 * 3600
+
+
+def parse_duration(text: str, lang: str) -> int | None:
+    """Return the seconds of "5 minutes", "anderthalb Stunden", "1 hora y media"."""
+    text = prepare(text, lang)
+    hours, minutes, seconds = _DURATION_UNITS[lang]
+    half, and_half = _DURATION_HALF[lang]
+    units = f"{hours}|{minutes}|{seconds}"
+
+    def seconds_of(unit: str) -> int:
+        for pattern, value in ((hours, 3600), (minutes, 60), (seconds, 1)):
+            if re.fullmatch(pattern, unit):
+                return value
+        return 0
+
+    total = 0
+    found = False
+    # The half forms go first, then "a minute" can become "1 minute"
+    one_and_half = rf"\b(?:{_ONE_AND_A_HALF[lang]}) ({units})\b"
+    for match in re.finditer(one_and_half, text):
+        total += seconds_of(match[1]) * 3 // 2
+        found = True
+    text = re.sub(one_and_half, " ", text)
+    if re.search(half, text):
+        total += 1800
+        found = True
+        text = re.sub(half, " ", text)
+    if lang == "en":
+        text = re.sub(rf"\ban?\b(?= (?:{units})\b)", "1", text)
+    for match in re.finditer(rf"\b(\d+) ({units})\b(?: ({and_half})\b)?", text):
+        value = seconds_of(match[2])
+        total += int(match[1]) * value + (value // 2 if match[3] else 0)
+        found = True
+    if not found or not 0 < total <= MAX_DURATION:
+        return None
+    return total

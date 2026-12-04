@@ -4,7 +4,6 @@ import logging
 from datetime import datetime, timedelta
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_point_in_time
 from homeassistant.util import dt as dt_util
@@ -17,11 +16,10 @@ from .const import (
     DOMAIN,
     EVENT_ALARM_RINGING,
     EVENT_ALARM_STOPPED,
-    RINGING_CHECK_INTERVAL,
-    RINGING_RESTART_GRACE,
     SIGNAL_UPDATE,
 )
 from .led import KIND_ALARM, LedController
+from .ringing import async_keep_ringing, satellite_busy
 from .sound import async_play_sound
 
 _LOGGER = logging.getLogger(__name__)
@@ -418,17 +416,7 @@ class AlarmManager:
 
     def _satellite_busy(self, media_player: str) -> bool:
         """Return True if a voice satellite on the same device is mid-interaction."""
-        ent_reg = er.async_get(self.hass)
-        mp_entry = ent_reg.async_get(media_player)
-        if not mp_entry or not mp_entry.device_id:
-            return False
-        for entry in er.async_entries_for_device(ent_reg, mp_entry.device_id):
-            if entry.domain != "assist_satellite":
-                continue
-            state = self.hass.states.get(entry.entity_id)
-            if state and state.state in ("listening", "processing", "responding"):
-                return True
-        return False
+        return satellite_busy(self.hass, media_player)
 
     def _start_ringing_watchdog(self, alarm_id: int, sound: str, media_player: str):
         """Start a watchdog that keeps the alarm sound playing while ringing."""
@@ -445,53 +433,15 @@ class AlarmManager:
             task.cancel()
 
     async def _ringing_watchdog(self, alarm_id: int, sound: str, media_player: str):
-        """Restart alarm playback whenever it stops while the alarm is ringing.
-
-        Saying the wake word makes the voice satellite stop the alarm sound to
-        listen, and short sound files simply end. In both cases the alarm is
-        still ringing (not stopped or snoozed), so the sound must come back.
-        Before restarting, wait for a running voice interaction to finish so
-        a "stop alarm" or "snooze" command gets a chance to be handled.
-
-        The LED ring gets the same treatment: the device firmware may repaint
-        it when playback starts or after a voice interaction, so the alarm
-        color is applied again each time playback is seen running.
-        """
+        """Keep the alarm sound and LED going until it is stopped or snoozed."""
         try:
-            led_refreshed = False
-            while self._is_ringing(alarm_id):
-                await asyncio.sleep(RINGING_CHECK_INTERVAL)
-                if not self._is_ringing(alarm_id):
-                    break
-
-                state = self.hass.states.get(media_player)
-                if state and state.state in ("playing", "buffering"):
-                    if not led_refreshed:
-                        await self.led.refresh(f"alarm_{alarm_id}")
-                        led_refreshed = True
-                    continue
-                led_refreshed = False
-
-                # Playback stopped - give a possible voice interaction time
-                # to stop or snooze the alarm before restarting the sound
-                await asyncio.sleep(RINGING_RESTART_GRACE)
-                while self._is_ringing(alarm_id) and self._satellite_busy(media_player):
-                    await asyncio.sleep(RINGING_CHECK_INTERVAL)
-                if not self._is_ringing(alarm_id):
-                    break
-
-                _LOGGER.debug("Restarting alarm sound for alarm %d", alarm_id)
-                await self._play_alarm_sound(sound, media_player_override=media_player)
-
-                if not self._is_ringing(alarm_id):
-                    # Alarm was stopped while we were restarting - silence it again
-                    await self.hass.services.async_call(
-                        "media_player",
-                        "media_stop",
-                        {"entity_id": media_player},
-                        blocking=False,
-                    )
-                    break
+            await async_keep_ringing(
+                self.hass,
+                media_player,
+                lambda: self._is_ringing(alarm_id),
+                lambda: self._play_alarm_sound(sound, media_player_override=media_player),
+                lambda: self.led.refresh(f"alarm_{alarm_id}"),
+            )
         finally:
             if self._ringing_watchdogs.get(alarm_id) is asyncio.current_task():
                 self._ringing_watchdogs.pop(alarm_id, None)

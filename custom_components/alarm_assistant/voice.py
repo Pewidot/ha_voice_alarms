@@ -1,8 +1,10 @@
-"""Voice commands for alarms that work without an AI.
+"""Voice commands for alarms and timers that work without an AI.
 
 The sentences are registered with the Home Assistant conversation agent as
 sentence triggers, one trigger per language. Assist handles them locally,
 and AI agents do too when "Prefer handling commands locally" is on.
+Sentence triggers come before the built-in intents, so while timers are on
+the timer sentences here replace the built-in timers of Home Assistant.
 """
 
 from __future__ import annotations
@@ -13,7 +15,8 @@ import logging
 import re
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -21,16 +24,27 @@ from .const import (
     CONF_SNOOZE_DURATION,
     DEFAULT_SNOOZE_DURATION,
     DOMAIN,
+    SIGNAL_UPDATE,
     WEEKDAYS,
 )
 from .devices import device_for_satellite, media_player_for_device
-from .voice_lang import ACTIONS, SENTENCES, TEXTS, at_time
+from .voice_lang import (
+    ALARM_ACTIONS,
+    RING_STOP,
+    SENTENCES,
+    TEXTS,
+    TIMER_ACTIONS,
+    at_time,
+    clock,
+    say_duration,
+)
 from .voice_parse import (
     LANGUAGES,
     SpokenTime,
     is_valid,
     normalize,
     parse_days,
+    parse_duration,
     parse_minutes,
     parse_relative,
     parse_time,
@@ -65,7 +79,9 @@ def _register_function(hass: HomeAssistant) -> Callable | None:
     return None
 
 
-def async_setup_voice(hass: HomeAssistant) -> Callable[[], None] | None:
+def async_setup_voice(
+    hass: HomeAssistant, alarms: bool = True, timers: bool = False
+) -> Callable[[], None] | None:
     """Register the voice commands. Returns a function that removes them."""
     if "conversation" not in hass.config.components:
         _LOGGER.info("Conversation is not set up, voice commands without AI are off")
@@ -78,22 +94,57 @@ def async_setup_voice(hass: HomeAssistant) -> Callable[[], None] | None:
         )
         return None
 
-    removers = []
-    for lang in LANGUAGES:
-        action_of: dict[str, str] = {}
-        sentences: list[str] = []
-        for action in ACTIONS:
-            for sentence in SENTENCES[lang][action]:
-                sentences.append(sentence)
-                action_of[_key(sentence)] = action
-        handler = VoiceHandler(hass, lang, action_of)
-        removers.append(register(sentences, handler.async_handle))
+    # Timer commands first: "stop the timer" must not count as an alarm stop
+    actions = (TIMER_ACTIONS if timers else ()) + (ALARM_ACTIONS if alarms else ())
+    removers = [_register_actions(hass, register, lang, actions) for lang in LANGUAGES]
+
+    # A plain "stop" only belongs to us while something rings. Otherwise
+    # Home Assistant keeps it, for example to pause music.
+    ring_stop: list[Callable[[], None]] = []
+
+    @callback
+    def update_ring_stop() -> None:
+        data = hass.data.get(DOMAIN, {})
+        alarm_manager = data.get("alarm_manager")
+        timer_manager = data.get("timer_manager")
+        ringing = bool(
+            (alarm_manager and alarm_manager.ringing_alarms())
+            or (timer_manager and timer_manager.ringing_timers())
+        )
+        if ringing and not ring_stop:
+            ring_stop.extend(
+                _register_actions(hass, register, lang, (RING_STOP,))
+                for lang in LANGUAGES
+            )
+        elif not ringing and ring_stop:
+            for remover in ring_stop:
+                remover()
+            ring_stop.clear()
+
+    unsub = async_dispatcher_connect(hass, SIGNAL_UPDATE, update_ring_stop)
+    update_ring_stop()
 
     def remove() -> None:
-        for remover in removers:
+        unsub()
+        for remover in removers + ring_stop:
             remover()
+        ring_stop.clear()
 
     return remove
+
+
+def _register_actions(
+    hass: HomeAssistant, register: Callable, lang: str, actions: tuple[str, ...]
+) -> Callable[[], None]:
+    """Register one trigger with the sentences of these actions in a language."""
+    action_of: dict[str, str] = {}
+    sentences: list[str] = []
+    for action in actions:
+        for sentence in SENTENCES[lang][action]:
+            sentences.append(sentence)
+            action_of[_key(sentence)] = action
+    handler = VoiceHandler(hass, lang, action_of)
+    return register(sentences, handler.async_handle)
 
 
 def _key(template: str) -> str:
@@ -134,14 +185,24 @@ class VoiceHandler:
         if action is None:
             # Fall back to the slot that was filled
             action = next(
-                (a for s, a in (("when", "set"), ("query", "delete"), ("minutes", "snooze")) if s in slots),
+                (
+                    a
+                    for s, a in (
+                        ("when", "set"),
+                        ("query", "delete"),
+                        ("minutes", "snooze"),
+                        ("duration", "timer_set"),
+                    )
+                    if s in slots
+                ),
                 None,
             )
         if action is None:
             _LOGGER.warning("Could not tell which alarm command was meant: %s", user_input.text)
             return self.text["error"]
 
-        manager = self.hass.data.get(DOMAIN, {}).get("alarm_manager")
+        key = "timer_manager" if action.startswith("timer_") else "alarm_manager"
+        manager = self.hass.data.get(DOMAIN, {}).get(key)
         if manager is None:
             return self.text["not_loaded"]
 
@@ -251,9 +312,12 @@ class VoiceHandler:
             if spoken is None:
                 return self.text["bad_time"]
             if not is_valid(spoken):
-                return self.text["invalid_time"].format(
-                    text=f"{spoken.hour}:{spoken.minute:02d}"
+                text = (
+                    f"{spoken.hour}:{spoken.minute:02d}"
+                    if self.lang == "en"
+                    else clock(self.lang, spoken.hour, spoken.minute)
                 )
+                return self.text["invalid_time"].format(text=text)
             if days:
                 # Repeating alarms are morning alarms unless said otherwise
                 hour = resolve_hour(spoken, lambda c: c)
@@ -393,3 +457,108 @@ class VoiceHandler:
             )
         await manager.async_snooze_ringing(minutes)
         return self.text["snoozed"].format(minutes=minutes)
+
+    async def _ring_stop(self, manager, slots, device_id) -> str:
+        """A plain "stop" ends whatever rings, alarms and timers."""
+        stopped = await manager.async_stop_all_ringing("stopped")
+        timers = self.hass.data.get(DOMAIN, {}).get("timer_manager")
+        timer_count = await timers.async_stop_ringing() if timers else 0
+        if len(stopped) > 1:
+            return self.text["stopped_many"].format(count=len(stopped))
+        if stopped:
+            return self.text["stopped"]
+        if timer_count:
+            return self.text["timer_stopped"]
+        return self.text["not_ringing"]
+
+    # -- timers --------------------------------------------------------------
+
+    def _timer_name(self, raw: str | None) -> str | None:
+        """Drop filler words a wildcard picked up: "mir ein" is not a name."""
+        if not raw:
+            return None
+        fillers = {normalize(w, self.lang) for w in self.text["name_fillers"]}
+        words = [w for w in raw.split() if normalize(w, self.lang) not in fillers]
+        return " ".join(words).strip(" .,!?") or None
+
+    def _find_timers(self, timers, name: str | None) -> list[dict]:
+        running = timers.timers()
+        if not name:
+            return running
+        wanted = normalize(name, self.lang)
+        return [
+            t
+            for t in running
+            if wanted in normalize(t["name"], self.lang)
+            or normalize(t["name"], self.lang) in wanted
+        ]
+
+    def _is_default_timer_name(self, name: str) -> bool:
+        return normalize(name, self.lang) in {
+            normalize(TEXTS[lang]["timer_default_name"], lang) for lang in LANGUAGES
+        }
+
+    async def _timer_set(self, timers, slots, device_id) -> str:
+        rest, name = split_name(slots.get("duration", ""), self.lang)
+        name = self._timer_name(name or slots.get("name"))
+        seconds = parse_duration(rest, self.lang)
+        if seconds is None:
+            return self.text["bad_duration"]
+        media_player = media_player_for_device(self.hass, device_id)
+        await timers.async_start_timer(
+            name=name or self.text["timer_default_name"],
+            duration_seconds=seconds,
+            media_player=media_player,
+        )
+        duration = say_duration(self.lang, seconds)
+        if name:
+            answer = self.text["timer_set_named"].format(name=name, duration=duration)
+        else:
+            answer = self.text["timer_set"].format(duration=duration)
+        if not media_player and not self._config().get(CONF_MEDIA_PLAYER):
+            answer += self.text["no_speaker"]
+        return answer
+
+    async def _timer_cancel(self, timers, slots, device_id) -> str:
+        if timers.ringing_timers():
+            # "Stop the timer" while it rings means silence it
+            await timers.async_stop_ringing()
+            return self.text["timer_stopped"]
+        if not timers.timers():
+            return self.text["timer_none"]
+        name = self._timer_name(slots.get("name"))
+        found = self._find_timers(timers, name)
+        if not found:
+            return self.text["timer_not_found"].format(name=name)
+        count = await timers.async_cancel_timers([t["id"] for t in found])
+        if count == 1:
+            return self.text["timer_cancelled"]
+        return self.text["timers_cancelled"].format(count=count)
+
+    async def _timer_status(self, timers, slots, device_id) -> str:
+        if not timers.timers():
+            return self.text["timer_none"]
+        name = self._timer_name(slots.get("name"))
+        found = self._find_timers(timers, name)
+        if not found:
+            return self.text["timer_not_found"].format(name=name)
+        now = dt_util.now()
+
+        def left(timer: dict) -> str:
+            seconds = round((timer["end_time"] - now).total_seconds())
+            return say_duration(self.lang, max(seconds, 1))
+
+        if len(found) == 1:
+            timer = found[0]
+            if self._is_default_timer_name(timer["name"]):
+                return self.text["timer_left"].format(left=left(timer))
+            return self.text["timer_left_named"].format(
+                name=timer["name"], left=left(timer)
+            )
+        items = self._join(
+            [
+                left(t) if self._is_default_timer_name(t["name"]) else f"{t['name']} {left(t)}"
+                for t in found
+            ]
+        )
+        return self.text["timers_left"].format(count=len(found), items=items)

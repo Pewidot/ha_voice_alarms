@@ -261,6 +261,14 @@ class CancelTimerTool(AlarmAssistantTool):
             return {"error": "The Voice Alarm Assistant integration is not loaded"}
 
         try:
+            # "Stop the timer" while a finished timer rings means silence it
+            if timer_manager.ringing_timers() and timer_id is None:
+                count = await timer_manager.async_stop_ringing()
+                return {
+                    "success": True,
+                    "stopped_ringing": count,
+                    "message": f"Stopped {count} ringing timer{'s' if count != 1 else ''}",
+                }
             timers = timer_manager.timers()
             if cancel_all:
                 ids = [t["id"] for t in timers]

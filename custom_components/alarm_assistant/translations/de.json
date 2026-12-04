@@ -12,8 +12,8 @@
         },
         "data_description": {
           "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
-          "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
-          "voice_commands": "Wecker per Sprache stellen, abfragen, löschen, stoppen und schlummern, auf Deutsch, Englisch, Spanisch, Französisch und Italienisch, ohne KI. Funktioniert mit Assist und mit KI-Agenten, wenn Befehle bevorzugt lokal verarbeitet werden.",
+          "timer_enabled": "Timer dieser Integration, mit ihren Tönen und der LED. Wenn eingeschaltet, gehen Timer-Sprachbefehle an diese Integration statt an die eingebauten Timer von Home Assistant.",
+          "voice_commands": "Wecker und Timer per Sprache, auf Deutsch, Englisch, Spanisch, Französisch und Italienisch, ohne KI. Funktioniert mit Assist und mit KI-Agenten, wenn Befehle bevorzugt lokal verarbeitet werden.",
           "media_player_entity": "Wird genutzt, wenn der Wecker oder Timer nicht an einem Satelliten mit eigenem Lautsprecher gestellt und kein Lautsprecher genannt wurde."
         },
         "sections": {
@@ -32,7 +32,11 @@
           "timers": {
             "name": "Timer",
             "data": {
-              "timer_sound": "Ton"
+              "timer_sound": "Ton",
+              "timer_led_duration": "Timer klingelt für"
+            },
+            "data_description": {
+              "timer_led_duration": "So lange klingelt ein abgelaufener Timer und leuchtet die LED, wenn du nicht vorher „Stopp“ sagst."
             }
           },
           "sound": {
@@ -57,12 +61,10 @@
               "led_alarm_color": "Farbe bei Weckern",
               "timer_led": "Für Timer nutzen",
               "timer_led_mode": "Effekt bei Timern",
-              "led_timer_color": "Farbe bei Timern",
-              "timer_led_duration": "Leuchtdauer nach Timer"
+              "led_timer_color": "Farbe bei Timern"
             },
             "data_description": {
-              "led_entity": "Licht-Entität des LED-Rings.",
-              "timer_led_duration": "So lange leuchtet die LED, nachdem ein Timer abgelaufen ist."
+              "led_entity": "Licht-Entität des LED-Rings."
             }
           }
         }
@@ -84,8 +86,8 @@
         },
         "data_description": {
           "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
-          "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
-          "voice_commands": "Wecker per Sprache stellen, abfragen, löschen, stoppen und schlummern, auf Deutsch, Englisch, Spanisch, Französisch und Italienisch, ohne KI. Funktioniert mit Assist und mit KI-Agenten, wenn Befehle bevorzugt lokal verarbeitet werden.",
+          "timer_enabled": "Timer dieser Integration, mit ihren Tönen und der LED. Wenn eingeschaltet, gehen Timer-Sprachbefehle an diese Integration statt an die eingebauten Timer von Home Assistant.",
+          "voice_commands": "Wecker und Timer per Sprache, auf Deutsch, Englisch, Spanisch, Französisch und Italienisch, ohne KI. Funktioniert mit Assist und mit KI-Agenten, wenn Befehle bevorzugt lokal verarbeitet werden.",
           "media_player_entity": "Wird genutzt, wenn der Wecker oder Timer nicht an einem Satelliten mit eigenem Lautsprecher gestellt und kein Lautsprecher genannt wurde."
         },
         "sections": {
@@ -104,7 +106,11 @@
           "timers": {
             "name": "Timer",
             "data": {
-              "timer_sound": "Ton"
+              "timer_sound": "Ton",
+              "timer_led_duration": "Timer klingelt für"
+            },
+            "data_description": {
+              "timer_led_duration": "So lange klingelt ein abgelaufener Timer und leuchtet die LED, wenn du nicht vorher „Stopp“ sagst."
             }
           },
           "sound": {
@@ -129,12 +135,10 @@
               "led_alarm_color": "Farbe bei Weckern",
               "timer_led": "Für Timer nutzen",
               "timer_led_mode": "Effekt bei Timern",
-              "led_timer_color": "Farbe bei Timern",
-              "timer_led_duration": "Leuchtdauer nach Timer"
+              "led_timer_color": "Farbe bei Timern"
             },
             "data_description": {
-              "led_entity": "Licht-Entität des LED-Rings.",
-              "timer_led_duration": "So lange leuchtet die LED, nachdem ein Timer abgelaufen ist."
+              "led_entity": "Licht-Entität des LED-Rings."
             }
           }
         }

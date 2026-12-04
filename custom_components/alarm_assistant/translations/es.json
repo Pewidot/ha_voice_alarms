@@ -12,8 +12,8 @@
         },
         "data_description": {
           "alarm_enabled": "Crea, consulta, detén y pospón alarmas por voz.",
-          "timer_enabled": "Temporizadores de esta integración. Home Assistant tiene sus propios temporizadores por voz, así que déjalo desactivado salvo que quieras los sonidos y el LED de esta integración para los temporizadores.",
-          "voice_commands": "Crea, consulta, borra, detén y pospón alarmas por voz en español, inglés, alemán, francés e italiano, sin IA. Funciona con Assist y con agentes de IA cuando se prefiere procesar los comandos localmente.",
+          "timer_enabled": "Temporizadores de esta integración, con sus sonidos y el LED. Si está activado, los comandos de voz de temporizadores van a esta integración en lugar de a los temporizadores integrados de Home Assistant.",
+          "voice_commands": "Alarmas y temporizadores por voz en español, inglés, alemán, francés e italiano, sin IA. Funciona con Assist y con agentes de IA cuando se prefiere procesar los comandos localmente.",
           "media_player_entity": "Se usa cuando la alarma o el temporizador no se creó en un satélite con altavoz propio y no se nombró ningún altavoz."
         },
         "sections": {
@@ -32,7 +32,11 @@
           "timers": {
             "name": "Temporizadores",
             "data": {
-              "timer_sound": "Sonido"
+              "timer_sound": "Sonido",
+              "timer_led_duration": "El temporizador suena durante"
+            },
+            "data_description": {
+              "timer_led_duration": "Cuánto tiempo suena un temporizador terminado y se enciende el LED, salvo que antes digas «para»."
             }
           },
           "sound": {
@@ -57,12 +61,10 @@
               "led_alarm_color": "Color de alarma",
               "timer_led": "Usar para temporizadores",
               "timer_led_mode": "Efecto de temporizador",
-              "led_timer_color": "Color de temporizador",
-              "timer_led_duration": "Tiempo de luz tras un temporizador"
+              "led_timer_color": "Color de temporizador"
             },
             "data_description": {
-              "led_entity": "Entidad de luz del anillo LED.",
-              "timer_led_duration": "Cuánto tiempo sigue encendido el LED al terminar un temporizador."
+              "led_entity": "Entidad de luz del anillo LED."
             }
           }
         }
@@ -84,8 +86,8 @@
         },
         "data_description": {
           "alarm_enabled": "Crea, consulta, detén y pospón alarmas por voz.",
-          "timer_enabled": "Temporizadores de esta integración. Home Assistant tiene sus propios temporizadores por voz, así que déjalo desactivado salvo que quieras los sonidos y el LED de esta integración para los temporizadores.",
-          "voice_commands": "Crea, consulta, borra, detén y pospón alarmas por voz en español, inglés, alemán, francés e italiano, sin IA. Funciona con Assist y con agentes de IA cuando se prefiere procesar los comandos localmente.",
+          "timer_enabled": "Temporizadores de esta integración, con sus sonidos y el LED. Si está activado, los comandos de voz de temporizadores van a esta integración en lugar de a los temporizadores integrados de Home Assistant.",
+          "voice_commands": "Alarmas y temporizadores por voz en español, inglés, alemán, francés e italiano, sin IA. Funciona con Assist y con agentes de IA cuando se prefiere procesar los comandos localmente.",
           "media_player_entity": "Se usa cuando la alarma o el temporizador no se creó en un satélite con altavoz propio y no se nombró ningún altavoz."
         },
         "sections": {
@@ -104,7 +106,11 @@
           "timers": {
             "name": "Temporizadores",
             "data": {
-              "timer_sound": "Sonido"
+              "timer_sound": "Sonido",
+              "timer_led_duration": "El temporizador suena durante"
+            },
+            "data_description": {
+              "timer_led_duration": "Cuánto tiempo suena un temporizador terminado y se enciende el LED, salvo que antes digas «para»."
             }
           },
           "sound": {
@@ -129,12 +135,10 @@
               "led_alarm_color": "Color de alarma",
               "timer_led": "Usar para temporizadores",
               "timer_led_mode": "Efecto de temporizador",
-              "led_timer_color": "Color de temporizador",
-              "timer_led_duration": "Tiempo de luz tras un temporizador"
+              "led_timer_color": "Color de temporizador"
             },
             "data_description": {
-              "led_entity": "Entidad de luz del anillo LED.",
-              "timer_led_duration": "Cuánto tiempo sigue encendido el LED al terminar un temporizador."
+              "led_entity": "Entidad de luz del anillo LED."
             }
           }
         }

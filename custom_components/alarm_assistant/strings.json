@@ -12,8 +12,8 @@
         },
         "data_description": {
           "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
-          "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
-          "voice_commands": "Set, list, delete, stop and snooze alarms by voice in English, German, Spanish, French and Italian, without an AI. Works with Assist, and with AI agents when \"Prefer handling commands locally\" is on.",
+          "timer_enabled": "Timers from this integration, with its sounds and LED. When on, timer voice commands go to this integration instead of the built-in timers of Home Assistant.",
+          "voice_commands": "Alarms and timers by voice in English, German, Spanish, French and Italian, without an AI. Works with Assist, and with AI agents when \"Prefer handling commands locally\" is on.",
           "media_player_entity": "Used when the alarm or timer was not set on a satellite with its own speaker and no speaker was named."
         },
         "sections": {
@@ -32,7 +32,11 @@
           "timers": {
             "name": "Timers",
             "data": {
-              "timer_sound": "Sound"
+              "timer_sound": "Sound",
+              "timer_led_duration": "Timer rings for"
+            },
+            "data_description": {
+              "timer_led_duration": "How long a finished timer keeps ringing and lights the LED, unless you say stop first."
             }
           },
           "sound": {
@@ -57,12 +61,10 @@
               "led_alarm_color": "Alarm color",
               "timer_led": "Use for timers",
               "timer_led_mode": "Timer effect",
-              "led_timer_color": "Timer color",
-              "timer_led_duration": "Timer light time"
+              "led_timer_color": "Timer color"
             },
             "data_description": {
-              "led_entity": "Light entity of the LED ring.",
-              "timer_led_duration": "How long the LED stays on after a timer ends."
+              "led_entity": "Light entity of the LED ring."
             }
           }
         }
@@ -84,8 +86,8 @@
         },
         "data_description": {
           "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
-          "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
-          "voice_commands": "Set, list, delete, stop and snooze alarms by voice in English, German, Spanish, French and Italian, without an AI. Works with Assist, and with AI agents when \"Prefer handling commands locally\" is on.",
+          "timer_enabled": "Timers from this integration, with its sounds and LED. When on, timer voice commands go to this integration instead of the built-in timers of Home Assistant.",
+          "voice_commands": "Alarms and timers by voice in English, German, Spanish, French and Italian, without an AI. Works with Assist, and with AI agents when \"Prefer handling commands locally\" is on.",
           "media_player_entity": "Used when the alarm or timer was not set on a satellite with its own speaker and no speaker was named."
         },
         "sections": {
@@ -104,7 +106,11 @@
           "timers": {
             "name": "Timers",
             "data": {
-              "timer_sound": "Sound"
+              "timer_sound": "Sound",
+              "timer_led_duration": "Timer rings for"
+            },
+            "data_description": {
+              "timer_led_duration": "How long a finished timer keeps ringing and lights the LED, unless you say stop first."
             }
           },
           "sound": {
@@ -129,12 +135,10 @@
               "led_alarm_color": "Alarm color",
               "timer_led": "Use for timers",
               "timer_led_mode": "Timer effect",
-              "led_timer_color": "Timer color",
-              "timer_led_duration": "Timer light time"
+              "led_timer_color": "Timer color"
             },
             "data_description": {
-              "led_entity": "Light entity of the LED ring.",
-              "timer_led_duration": "How long the LED stays on after a timer ends."
+              "led_entity": "Light entity of the LED ring."
             }
           }
         }

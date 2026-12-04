@@ -16,6 +16,7 @@ from .alarm_manager import AlarmManager
 from .const import (
     ADDON_NAME,
     CONF_ALARM_ENABLED,
+    CONF_TIMER_ENABLED,
     CONF_VOICE_COMMANDS,
     SOUNDS_URL_PATH,
 )
@@ -134,7 +135,9 @@ def _update_voice(hass: HomeAssistant, config_data: dict | None) -> None:
         remove()
     if config_data is None:
         return
-    if config_data.get(CONF_VOICE_COMMANDS, True) and config_data.get(
-        CONF_ALARM_ENABLED, True
-    ):
-        hass.data[DOMAIN]["remove_voice"] = async_setup_voice(hass)
+    if not config_data.get(CONF_VOICE_COMMANDS, True):
+        return
+    alarms = bool(config_data.get(CONF_ALARM_ENABLED, True))
+    timers = bool(config_data.get(CONF_TIMER_ENABLED, True))
+    if alarms or timers:
+        hass.data[DOMAIN]["remove_voice"] = async_setup_voice(hass, alarms, timers)

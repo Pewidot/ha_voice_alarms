@@ -47,6 +47,12 @@ class StopAlarmTool(AlarmAssistantTool):
                 else []
             )
             if not stopped:
+                # A ringing timer is stopped the same way
+                timer_manager = hass.data.get(DOMAIN, {}).get("timer_manager")
+                if timer_manager and await timer_manager.async_stop_ringing():
+                    return self.wrap_response(
+                        {"success": True, "count": 0, "message": "Stopped the ringing timer"}
+                    )
                 return {"error": "No alarm is currently ringing"}
 
             count = len(stopped)

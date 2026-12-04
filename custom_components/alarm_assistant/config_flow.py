@@ -136,6 +136,11 @@ def build_schema(values: dict[str, Any], new_entry: bool = False) -> vol.Schema:
             vol.Required(
                 CONF_TIMER_SOUND, default=get(CONF_TIMER_SOUND, alarm_sound)
             ): _sound_selector(),
+            # How long a finished timer rings (sound and LED)
+            vol.Required(
+                CONF_TIMER_LED_DURATION,
+                default=int(get(CONF_TIMER_LED_DURATION, DEFAULT_TIMER_LED_DURATION)),
+            ): _number(5, 600, 5, "s"),
         }
     )
 
@@ -184,10 +189,6 @@ def build_schema(values: dict[str, Any], new_entry: bool = False) -> vol.Schema:
                     values.get(CONF_TIMER_LED_COLOR), DEFAULT_TIMER_LED_COLOR
                 ),
             ): selector.ColorRGBSelector(),
-            vol.Required(
-                CONF_TIMER_LED_DURATION,
-                default=int(get(CONF_TIMER_LED_DURATION, DEFAULT_TIMER_LED_DURATION)),
-            ): _number(5, 600, 5, "s"),
         }
     )
 
