@@ -1,7 +1,6 @@
 """LLM Tools for alarm management."""
 import logging
 import re
-from datetime import datetime
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant
@@ -11,11 +10,12 @@ from homeassistant.util.json import JsonObjectType
 from .alarm_storage import AlarmStorage
 from .const import DOMAIN
 from .devices import resolve_target
+from .tool_base import AlarmAssistantTool
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class SetAlarmTool(llm.Tool):
+class SetAlarmTool(AlarmAssistantTool):
     """Tool for setting an alarm."""
 
     name = "set_alarm"
@@ -74,7 +74,7 @@ class SetAlarmTool(llm.Tool):
                 )
         return True, ""
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
@@ -154,7 +154,7 @@ class SetAlarmTool(llm.Tool):
             _LOGGER.warning("AlarmManager not found, alarm %d not scheduled", alarm_id)
 
 
-class ListAlarmsTool(llm.Tool):
+class ListAlarmsTool(AlarmAssistantTool):
     """Tool for listing all alarms."""
 
     name = "list_alarms"
@@ -172,7 +172,7 @@ class ListAlarmsTool(llm.Tool):
         response["instruction"] = self.response_instruction
         return response
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
@@ -219,7 +219,7 @@ class ListAlarmsTool(llm.Tool):
             return {"error": f"Failed to list alarms: {e!s}"}
 
 
-class DeleteAlarmTool(llm.Tool):
+class DeleteAlarmTool(AlarmAssistantTool):
     """Tool for deleting alarms."""
 
     name = "delete_alarm"
@@ -250,7 +250,7 @@ class DeleteAlarmTool(llm.Tool):
         response["instruction"] = self.response_instruction
         return response
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,

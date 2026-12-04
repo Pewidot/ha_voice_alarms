@@ -1,6 +1,5 @@
 """LLM Tools for timer management."""
 import logging
-import re
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant
@@ -10,11 +9,12 @@ from homeassistant.util.json import JsonObjectType
 from .const import DOMAIN
 from .devices import resolve_target
 from .timer_storage import TimerStorage
+from .tool_base import AlarmAssistantTool
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class SetTimerTool(llm.Tool):
+class SetTimerTool(AlarmAssistantTool):
     """Tool for setting a timer."""
 
     name = "set_timer"
@@ -69,7 +69,7 @@ class SetTimerTool(llm.Tool):
 
         return " ".join(parts) if parts else "0 seconds"
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
@@ -147,7 +147,7 @@ class SetTimerTool(llm.Tool):
         hass.data[DOMAIN]["scheduled_timers"][timer_id] = cancel_func
 
 
-class ListTimersTool(llm.Tool):
+class ListTimersTool(AlarmAssistantTool):
     """Tool for listing all timers."""
 
     name = "list_timers"
@@ -178,7 +178,7 @@ class ListTimersTool(llm.Tool):
         else:
             return f"{secs}s"
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
@@ -228,7 +228,7 @@ class ListTimersTool(llm.Tool):
             return {"error": f"Failed to list timers: {e!s}"}
 
 
-class CancelTimerTool(llm.Tool):
+class CancelTimerTool(AlarmAssistantTool):
     """Tool for cancelling timers."""
 
     name = "cancel_timer"
@@ -259,7 +259,7 @@ class CancelTimerTool(llm.Tool):
         response["instruction"] = self.response_instruction
         return response
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,

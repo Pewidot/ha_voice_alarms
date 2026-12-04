@@ -9,11 +9,12 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonObjectType
 
 from .const import CONF_SNOOZE_DURATION, DEFAULT_SNOOZE_DURATION, DOMAIN
+from .tool_base import AlarmAssistantTool
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class StopAlarmTool(llm.Tool):
+class StopAlarmTool(AlarmAssistantTool):
     """Tool for stopping a ringing alarm."""
 
     name = "stop_alarm"
@@ -29,7 +30,7 @@ class StopAlarmTool(llm.Tool):
         response["instruction"] = self.response_instruction
         return response
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
@@ -62,7 +63,7 @@ class StopAlarmTool(llm.Tool):
             return {"error": f"Failed to stop alarm: {e!s}"}
 
 
-class SnoozeAlarmTool(llm.Tool):
+class SnoozeAlarmTool(AlarmAssistantTool):
     """Tool for snoozing a ringing alarm."""
 
     name = "snooze_alarm"
@@ -85,7 +86,7 @@ class SnoozeAlarmTool(llm.Tool):
         response["instruction"] = self.response_instruction
         return response
 
-    async def async_call(
+    async def _async_call(
         self,
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
