@@ -31,6 +31,7 @@ from .const import (
     CONF_TIMER_LED_DURATION,
     CONF_TIMER_LED_MODE,
     CONF_TIMER_SOUND,
+    CONF_VOICE_COMMANDS,
     DEFAULT_AUTO_DISMISS_DURATION,
     DEFAULT_LED_BRIGHTNESS,
     DEFAULT_LED_COLOR,
@@ -198,6 +199,9 @@ def build_schema(values: dict[str, Any], new_entry: bool = False) -> vol.Schema:
             vol.Required(
                 CONF_TIMER_ENABLED,
                 default=bool(get(CONF_TIMER_ENABLED, timers_default)),
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_VOICE_COMMANDS, default=bool(get(CONF_VOICE_COMMANDS, True))
             ): selector.BooleanSelector(),
             vol.Optional(
                 CONF_MEDIA_PLAYER, description=suggested(CONF_MEDIA_PLAYER)

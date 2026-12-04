@@ -7,11 +7,13 @@
         "data": {
           "alarm_enabled": "Alarms",
           "timer_enabled": "Timers",
+          "voice_commands": "Voice commands without AI",
           "media_player_entity": "Default speaker"
         },
         "data_description": {
           "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
           "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
+          "voice_commands": "Set, list, delete, stop and snooze alarms by voice in English, German, Spanish, French and Italian, without an AI. Works with Assist, and with AI agents when \"Prefer handling commands locally\" is on.",
           "media_player_entity": "Used when the alarm or timer was not set on a satellite with its own speaker and no speaker was named."
         },
         "sections": {
@@ -77,11 +79,13 @@
         "data": {
           "alarm_enabled": "Alarms",
           "timer_enabled": "Timers",
+          "voice_commands": "Voice commands without AI",
           "media_player_entity": "Default speaker"
         },
         "data_description": {
           "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
           "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
+          "voice_commands": "Set, list, delete, stop and snooze alarms by voice in English, German, Spanish, French and Italian, without an AI. Works with Assist, and with AI agents when \"Prefer handling commands locally\" is on.",
           "media_player_entity": "Used when the alarm or timer was not set on a satellite with its own speaker and no speaker was named."
         },
         "sections": {

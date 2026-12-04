@@ -13,11 +13,17 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
 from .alarm_manager import AlarmManager
-from .const import ADDON_NAME, SOUNDS_URL_PATH
+from .const import (
+    ADDON_NAME,
+    CONF_ALARM_ENABLED,
+    CONF_VOICE_COMMANDS,
+    SOUNDS_URL_PATH,
+)
 from .led import LedController
 from .llm_functions import cleanup_llm_functions, setup_llm_functions
 from .services import async_setup_services
 from .timer_manager import TimerManager
+from .voice import async_setup_voice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,6 +74,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Sensors for the next alarm and timer, and whether an alarm rings
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    _update_voice(hass, config_data)
+
     # Register update listener for options changes
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
@@ -90,6 +98,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if timer_manager:
         await timer_manager.stop()
 
+    _update_voice(hass, None)
+
     # Clean up LLM functions
     await cleanup_llm_functions(hass)
 
@@ -108,6 +118,7 @@ async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     # Update config and reschedule alarms
     config_data = {**entry.data, **entry.options}
     await setup_llm_functions(hass, config_data)
+    _update_voice(hass, config_data)
 
     # Reschedule all alarms with new configuration
     alarm_manager = hass.data[DOMAIN].get("alarm_manager")
@@ -115,3 +126,15 @@ async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         await alarm_manager.reschedule_all()
 
     _LOGGER.info(f"{ADDON_NAME} successfully reloaded")
+
+
+def _update_voice(hass: HomeAssistant, config_data: dict | None) -> None:
+    """Register the voice commands without AI, or remove them (None)."""
+    if remove := hass.data[DOMAIN].pop("remove_voice", None):
+        remove()
+    if config_data is None:
+        return
+    if config_data.get(CONF_VOICE_COMMANDS, True) and config_data.get(
+        CONF_ALARM_ENABLED, True
+    ):
+        hass.data[DOMAIN]["remove_voice"] = async_setup_voice(hass)

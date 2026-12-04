@@ -1,7 +1,9 @@
 {
   "domain": "alarm_assistant",
   "name": "Voice Alarm Assistant",
-  "after_dependencies": [],
+  "after_dependencies": [
+    "conversation"
+  ],
   "codeowners": [
     "@Pewidot"
   ],

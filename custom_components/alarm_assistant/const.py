@@ -67,6 +67,9 @@ SOUND_FILES = {
 }
 LEGACY_CUSTOM_SOUND = "/local/alarm_sounds/custom.mp3"
 
+# Voice commands without an AI
+CONF_VOICE_COMMANDS = "voice_commands"
+
 # Timer constants
 CONF_TIMER_ENABLED = "timer_enabled"
 CONF_TIMER_SOUND = "timer_sound"

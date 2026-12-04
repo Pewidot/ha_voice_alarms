@@ -7,11 +7,13 @@
         "data": {
           "alarm_enabled": "Alarmes",
           "timer_enabled": "Minuteurs",
+          "voice_commands": "Commandes vocales sans IA",
           "media_player_entity": "Haut-parleur par défaut"
         },
         "data_description": {
           "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
           "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
+          "voice_commands": "Créer, lister, supprimer, arrêter et reporter des alarmes à la voix en français, anglais, allemand, espagnol et italien, sans IA. Fonctionne avec Assist, et avec les agents IA quand le traitement local des commandes est préféré.",
           "media_player_entity": "Utilisé quand l'alarme ou le minuteur n'a pas été créé sur un satellite avec son propre haut-parleur et qu'aucun haut-parleur n'a été nommé."
         },
         "sections": {
@@ -77,11 +79,13 @@
         "data": {
           "alarm_enabled": "Alarmes",
           "timer_enabled": "Minuteurs",
+          "voice_commands": "Commandes vocales sans IA",
           "media_player_entity": "Haut-parleur par défaut"
         },
         "data_description": {
           "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
           "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
+          "voice_commands": "Créer, lister, supprimer, arrêter et reporter des alarmes à la voix en français, anglais, allemand, espagnol et italien, sans IA. Fonctionne avec Assist, et avec les agents IA quand le traitement local des commandes est préféré.",
           "media_player_entity": "Utilisé quand l'alarme ou le minuteur n'a pas été créé sur un satellite avec son propre haut-parleur et qu'aucun haut-parleur n'a été nommé."
         },
         "sections": {

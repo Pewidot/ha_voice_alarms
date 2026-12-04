@@ -7,11 +7,13 @@
         "data": {
           "alarm_enabled": "Wecker",
           "timer_enabled": "Timer",
+          "voice_commands": "Sprachbefehle ohne KI",
           "media_player_entity": "Standard-Lautsprecher"
         },
         "data_description": {
           "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
           "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
+          "voice_commands": "Wecker per Sprache stellen, abfragen, löschen, stoppen und schlummern, auf Deutsch, Englisch, Spanisch, Französisch und Italienisch, ohne KI. Funktioniert mit Assist und mit KI-Agenten, wenn Befehle bevorzugt lokal verarbeitet werden.",
           "media_player_entity": "Wird genutzt, wenn der Wecker oder Timer nicht an einem Satelliten mit eigenem Lautsprecher gestellt und kein Lautsprecher genannt wurde."
         },
         "sections": {
@@ -77,11 +79,13 @@
         "data": {
           "alarm_enabled": "Wecker",
           "timer_enabled": "Timer",
+          "voice_commands": "Sprachbefehle ohne KI",
           "media_player_entity": "Standard-Lautsprecher"
         },
         "data_description": {
           "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
           "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
+          "voice_commands": "Wecker per Sprache stellen, abfragen, löschen, stoppen und schlummern, auf Deutsch, Englisch, Spanisch, Französisch und Italienisch, ohne KI. Funktioniert mit Assist und mit KI-Agenten, wenn Befehle bevorzugt lokal verarbeitet werden.",
           "media_player_entity": "Wird genutzt, wenn der Wecker oder Timer nicht an einem Satelliten mit eigenem Lautsprecher gestellt und kein Lautsprecher genannt wurde."
         },
         "sections": {

@@ -7,11 +7,13 @@
         "data": {
           "alarm_enabled": "Sveglie",
           "timer_enabled": "Timer",
+          "voice_commands": "Comandi vocali senza IA",
           "media_player_entity": "Altoparlante predefinito"
         },
         "data_description": {
           "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
           "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
+          "voice_commands": "Imposta, elenca, elimina, ferma e posticipa le sveglie a voce in italiano, inglese, tedesco, spagnolo e francese, senza IA. Funziona con Assist e con gli agenti IA quando è preferita la gestione locale dei comandi.",
           "media_player_entity": "Usato quando la sveglia o il timer non è stato impostato su un satellite con altoparlante proprio e non è stato indicato nessun altoparlante."
         },
         "sections": {
@@ -77,11 +79,13 @@
         "data": {
           "alarm_enabled": "Sveglie",
           "timer_enabled": "Timer",
+          "voice_commands": "Comandi vocali senza IA",
           "media_player_entity": "Altoparlante predefinito"
         },
         "data_description": {
           "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
           "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
+          "voice_commands": "Imposta, elenca, elimina, ferma e posticipa le sveglie a voce in italiano, inglese, tedesco, spagnolo e francese, senza IA. Funziona con Assist e con gli agenti IA quando è preferita la gestione locale dei comandi.",
           "media_player_entity": "Usato quando la sveglia o il timer non è stato impostato su un satellite con altoparlante proprio e non è stato indicato nessun altoparlante."
         },
         "sections": {
