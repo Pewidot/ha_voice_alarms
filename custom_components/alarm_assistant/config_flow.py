@@ -127,7 +127,10 @@ class AlarmAssistantOptionsFlow(config_entries.OptionsFlow):
         errors = {}
 
         if user_input is not None:
-            # Update the config entry with new options
+            # A cleared entity field is missing from user_input. Store it as
+            # None so it overrides the value from the initial setup.
+            for key in (CONF_MEDIA_PLAYER, CONF_LED_ENTITY):
+                user_input.setdefault(key, None)
             return self.async_create_entry(data=user_input)
 
         # Get current values
@@ -143,7 +146,7 @@ class AlarmAssistantOptionsFlow(config_entries.OptionsFlow):
                 ): bool,
                 vol.Optional(
                     CONF_MEDIA_PLAYER,
-                    default=defaults.get(CONF_MEDIA_PLAYER),
+                    description={"suggested_value": defaults.get(CONF_MEDIA_PLAYER)},
                 ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="media_player")
                 ),
@@ -172,7 +175,7 @@ class AlarmAssistantOptionsFlow(config_entries.OptionsFlow):
                 ): str,
                 vol.Optional(
                     CONF_LED_ENTITY,
-                    default=defaults.get(CONF_LED_ENTITY),
+                    description={"suggested_value": defaults.get(CONF_LED_ENTITY)},
                 ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="light")
                 ),
