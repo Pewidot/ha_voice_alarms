@@ -1,333 +1,140 @@
-# Voice Alarm Assistant for Home Assistant
+# Voice Alarm Assistant
 
-A custom Home Assistant integration that enables voice-controlled alarm and timer management through the Home Assistant voice assistant.
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5)](https://www.hacs.xyz/docs/faq/custom_repositories/)
+[![Validate](https://github.com/Pewidot/ha_voice_alarms/actions/workflows/validate.yml/badge.svg)](https://github.com/Pewidot/ha_voice_alarms/actions/workflows/validate.yml)
 
-**Author**: Pewidot
-**Repository**: https://github.com/Pewidot/ha_voice_alarms
+[![Add to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Pewidot&repository=ha_voice_alarms&category=integration)
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=alarm_assistant)
 
-## Requirements
+Alarms and timers for Home Assistant voice assistants, with or without an AI. English, German, Spanish, French and Italian. Requires Home Assistant 2025.1 or newer.
 
-- **An LLM conversation agent** (e.g. OpenAI, Google Generative AI, Anthropic, Ollama) used by your voice assistant. The alarm and timer commands are provided as LLM tools, so the built-in "Home Assistant" agent (local voice without an LLM) cannot use them and answers "Sorry, I couldn't understand that".
-- A media player to play the alarm sounds
+- Set, list, delete, stop and snooze alarms by voice: once, in a few minutes, or on repeating days.
+- Works with the plain Assist agent, no AI needed, and with AI agents such as OpenAI, Google Gemini or Ollama.
+- Rings on the satellite you talked to and lights up its LED ring.
+- Sensors, events and actions, so alarms show up on dashboards and can start automations.
+- Five built-in sounds or your own file.
 
-## Features
+## Install
 
-### Alarms
-- **Set Alarms**: Voice commands to set alarms at specific times
-- **List Alarms**: Ask what alarms are currently set
-- **Delete Alarms**: Remove alarms by ID, name, or all at once
-- **Repeating Alarms**: Set alarms to repeat on specific days
-- **Stop/Snooze**: Stop or snooze ringing alarms
-- **Persistent Storage**: Alarms survive Home Assistant restarts
+1. With [HACS](https://www.hacs.xyz/docs/use/) installed, click **Add to HACS** above and download **Voice Alarm Assistant**.
+2. Restart Home Assistant.
+3. Click **Add integration** above, or open **Settings → Devices & services → Add integration → Voice Alarm Assistant**.
+4. Pick a **Default speaker**. Everything else can stay as it is and can be changed later under **Configure**.
 
-### Timers
-- **Set Timers**: Voice commands for countdown timers
-- **List Timers**: Check active timers and remaining time
-- **Cancel Timers**: Stop timers before completion
-- **Multiple Timers**: Run multiple timers simultaneously
+Manual installation: copy `custom_components/alarm_assistant` into your Home Assistant `custom_components` directory, then follow steps 2–4. The sounds come with the integration, nothing has to be copied to `/config/www`.
 
-### Customization
-- **Multiple Sounds**: Choose from 5 built-in sounds
-- **Custom Sounds**: Use your own audio files
-- **Volume Control**: Configure alarm volume
-- **Media Player Integration**: Works with any HA media player
+### Updating from 1.0.0
 
-### Multilingual
-Full support for 5 languages:
-- English
-- German (Deutsch)
-- Spanish (Español)
-- Italian (Italiano)
-- French (Français)
+- The sounds are now served by the integration itself. The folder `/config/www/alarm_sounds` is no longer needed. If you use the **Custom file** sound from `/config/www/alarm_sounds/custom.mp3`, keep that file or set **Custom sound file** in the options.
+- Settings are grouped into sections now. Your existing settings are kept, timers stay on.
+- Home Assistant 2025.1 or newer is required.
 
-## Installation
+## Voice commands
 
-### Manual Installation
+### Without AI
 
-1. **Copy integration files**
-   ```bash
-   # Copy to your Home Assistant config directory
-   <config>/custom_components/alarm_assistant/
-   ```
+Works right away with the **Home Assistant** (Assist) conversation agent. If your voice assistant uses an AI agent, turn on **Prefer handling commands locally** in its settings. These sentences are then answered locally, which is faster and costs no tokens. Everything else still goes to the AI.
 
-2. **Add alarm sounds** (optional but recommended)
-   ```bash
-   # Create directory and add sound files
-   <config>/www/alarm_sounds/
-   ```
+| | English | Deutsch |
+| --- | --- | --- |
+| Set | "Set an alarm for 7:30 am" | "Stell einen Wecker für halb acht" |
+| Repeat | "Wake me up every weekday at 6:45" | "Weck mich werktags um viertel vor sieben" |
+| With a name | "Set an alarm for 6 am called gym" | "Stell einen Wecker um 6 Uhr namens Sport" |
+| In a while | "Set an alarm in 20 minutes" | "Stell einen Wecker in einer halben Stunde" |
+| Ask | "What alarms do I have?" / "When is my next alarm?" | "Welche Wecker habe ich?" / "Wann klingelt mein nächster Wecker?" |
+| Delete | "Delete the alarm at 9 pm" / "Delete all alarms" | "Lösche den Wecker um 21 Uhr" / "Lösche alle Wecker" |
+| Stop | "Stop the alarm" | "Wecker aus" |
+| Snooze | "Snooze" / "Snooze for 5 minutes" | "Schlummern" / "Noch 5 Minuten" |
 
-   Add at least `default.mp3` or use the included `bell.mp3`
+Spanish, French and Italian work the same way, for example "Pon una alarma a las siete y media", "Réveille-moi à 6 h 30 en semaine" or "Imposta una sveglia alle 7 e mezza".
 
-3. **Restart Home Assistant**
+- Times can be said the way you would say them: "7:30", "19 Uhr", "half past six", "viertel nach sieben", "las ocho menos cuarto", "huit heures et demie", "le sette e un quarto".
+- Without am/pm the next matching time is used. The answer always reads the time back.
+- Repeating days: every day, weekdays, weekends, single days ("every Monday and Friday") and ranges ("Monday to Friday").
+- If something is unclear, the assistant says what it did not get instead of guessing, for example a time it did not understand or an alarm that does not exist.
+- A one-off alarm on a given weekday ("on Friday at 7") is not possible yet. Use a repeating day or leave the day out.
 
-4. **Add Integration**
-   - Go to **Settings** → **Devices & Services**
-   - Click **+ Add Integration**
-   - Search for "Voice Alarm Assistant"
-   - Configure settings
+These commands can be switched off under **Configure → Voice commands without AI**.
 
-### HACS Installation
+### With an AI
 
-1. **Add as custom repository** (type: Integration)
-   ```
-   https://github.com/Pewidot/ha_voice_alarms
-   ```
+1. Open **Settings → Devices & services**, then the options of your AI conversation agent.
+2. Under **Control Home Assistant**, select **Alarm Management** next to **Assist**.
+3. Ask in your own words, for example "Wake me up tomorrow at 7 with the gentle sound".
 
-2. **Download** "Voice Alarm Assistant" in HACS
+The AI can also set alarms on a named speaker and use the timer tools if **Timers** is on in the options.
 
-3. **Restart Home Assistant**
+## Which speaker rings
 
-4. **Add Integration** as in step 4 of the manual installation - installing through HACS alone does not set it up
+1. A speaker named in the request (AI only).
+2. The satellite you talked to, if it has a media player (Voice PE, ESPHome satellites and similar).
+3. The **Default speaker** from the settings.
 
-HACS only installs the integration itself. Copy the sound files to `<config>/www/alarm_sounds/` as in step 2 of the manual installation.
+The LED ring follows the same rule: a satellite lights up its own ring, other speakers use the LED ring from the settings.
 
-### Enable the Tools for Your Conversation Agent
+## Settings
 
-The integration only provides the alarm and timer tools. Your LLM conversation agent has to be allowed to use them:
+Open **Settings → Devices & services → Voice Alarm Assistant → Configure**.
 
-1. Go to **Settings** → **Devices & Services** and open the options of your conversation agent (e.g. OpenAI, Ollama)
-2. Under **Control Home Assistant**, select **Alarm Management**
-3. Try it: "Set an alarm for 7:30 AM"
+| Section | Settings |
+| --- | --- |
+| General | Alarms on/off, Timers on/off, Voice commands without AI, Default speaker |
+| Alarms | Sound, snooze time, stop ringing after |
+| Timers | Sound |
+| Sound | Volume, custom sound file |
+| LED ring | LED entity, brightness, use for alarms and timers, color and effect (solid, blink, pulse) for each, how long the LED stays on after a timer |
 
-## Configuration
+**Timers** are off for new setups because Home Assistant has its own voice timers. Turn them on if you want timers with the sounds and LED of this integration.
 
-### Integration Options
+**Custom sound file** takes a path like `/local/sounds/wake.mp3` for a file in `/config/www/sounds`, or a full URL. It is used when the sound is set to **Custom file**.
 
-- **Enable Alarms**: Turn alarm functionality on/off
-- **Enable Timers**: Turn timer functionality on/off
-- **Media Player**: Select media player for sounds
-- **Default Sound**: Choose default alarm sound
-- **Volume**: Set playback volume (0.0 - 1.0)
-- **Custom Sound Path**: Path to custom sound file (optional)
-- **Snooze Duration**: Default snooze time in minutes (default: 9)
-- **Auto-Dismiss Duration**: Stop a ringing alarm automatically after this many minutes (default: 10)
-- **LED Ring Entity**: Light entity that is lit while an alarm rings and restored afterwards, e.g. the LED ring of a voice satellite (optional)
-- **Alarm LED Color**: Color of the LED ring while an alarm rings (default: red)
+## Automations and dashboards
 
-### Available Sounds
+The integration adds a device with these entities:
 
-- `default` - Standard alarm
-- `gentle` - Soft wake-up sound
-- `beep` - Simple beep
-- `chime` - Pleasant chime
-- `bell` - Classic bell
-- `custom` - Your own sound file
+| Entity | State | Attributes |
+| --- | --- | --- |
+| Next alarm | When the next alarm rings | All alarms with their next ring time |
+| Next timer | When the next timer ends | All running timers |
+| Alarm ringing | On while an alarm rings | Which alarms ring and where |
 
-## Voice Commands
+Events:
 
-### Alarms
+| Event | Data |
+| --- | --- |
+| `alarm_assistant_alarm_ringing` | `alarm_id`, `name`, `time`, `media_player`, `snoozed` |
+| `alarm_assistant_alarm_stopped` | `alarm_id`, `name`, `reason` (`stopped`, `snoozed`, `auto_dismissed`, `deleted`, `unloaded`) |
+| `alarm_assistant_timer_finished` | `timer_id`, `name`, `media_player` |
 
-**Set Alarms:**
-```
-"Set an alarm for 7:30 AM"
-"Set an alarm for 14:00 called meeting"
-"Set a repeating alarm for 8:00 on weekdays"
-"Set an alarm for 9:00 on Monday, Wednesday, Friday"
+Actions: **Set alarm** (`alarm_assistant.set_alarm`), **Delete alarm**, **Stop alarm** and **Snooze alarm**. They work in scripts, automations and dashboard buttons.
+
+Example: turn on the bedroom lights when an alarm starts ringing.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.voice_alarm_assistant_alarm_ringing
+    to: "on"
+actions:
+  - action: light.turn_on
+    target:
+      area_id: bedroom
+    data:
+      brightness_pct: 100
 ```
 
-**List Alarms:**
-```
-"What alarms do I have?"
-"List my alarms"
-```
-
-**Delete Alarms:**
-```
-"Delete my morning alarm"
-"Delete all alarms"
-```
-
-**Control Ringing Alarms:**
-```
-"Stop the alarm"
-"Snooze"
-"Snooze for 10 minutes"
-```
-
-### Timers
-
-**Set Timers:**
-```
-"Set a timer for 10 minutes"
-"Set a timer for 30 minutes called pizza"
-"Set a timer for 2 hours"
-```
-
-**List Timers:**
-```
-"What timers are running?"
-"Show my timers"
-```
-
-**Cancel Timers:**
-```
-"Cancel the pizza timer"
-"Cancel all timers"
-"Stop the timer"
-```
-
-## Examples
-
-### Morning Routine
-```
-User: "Set an alarm for 6:30 AM called wake up"
-Assistant: "Alarm 'wake up' set for 06:30"
-
-... alarm rings at 6:30 ...
-
-User: "Snooze"
-Assistant: "Snoozed 1 alarm for 9 minutes. Will ring again at 06:39"
-
-... alarm rings at 6:39 ...
-
-User: "Stop the alarm"
-Assistant: "Stopped 1 ringing alarm"
-```
-
-### Cooking
-```
-User: "Set a timer for 20 minutes called chicken"
-Assistant: "Timer 'chicken' set for 20 minutes"
-
-User: "Set a timer for 10 minutes called vegetables"
-Assistant: "Timer 'vegetables' set for 10 minutes"
-
-User: "What timers are running?"
-Assistant: "You have 2 timers running: chicken (15m 30s remaining), vegetables (5m 30s remaining)"
-```
-
-### Workday Schedule
-```
-User: "Set a repeating alarm for 7:00 on Monday, Tuesday, Wednesday, Thursday, Friday called work"
-Assistant: "Alarm 'work' set for 07:00 on mon, tue, wed, thu, fri"
-```
-
-## Technical Details
-
-### Storage
-- **Alarms**: SQLite database (`alarms.db`) - persistent across restarts
-- **Timers**: In-memory storage - lost on restart
-- **Sounds**: `/www/alarm_sounds/` directory
-
-### File Structure
-```
-custom_components/alarm_assistant/
-├── __init__.py              # Integration entry point
-├── manifest.json            # Metadata
-├── const.py                 # Constants
-├── config_flow.py           # Configuration UI
-├── alarm_storage.py         # SQLite database
-├── alarm_manager.py         # Alarm scheduling
-├── alarm_tools.py           # Alarm LLM tools
-├── alarm_control_tools.py   # Stop/snooze tools
-├── timer_storage.py         # Timer storage
-├── timer_manager.py         # Timer execution
-├── timer_tools.py           # Timer LLM tools
-├── llm_functions.py         # LLM API registration
-└── translations/            # UI translations
-    ├── en.json
-    ├── de.json
-    ├── es.json
-    ├── it.json
-    └── fr.json
-```
-
-### Alarm Time Format
-- Internal: 24-hour format (HH:MM)
-- Voice input: Natural language (converted automatically)
-- Timezone: Uses Home Assistant's configured timezone
-
-### Repeating Alarms
-Use day abbreviations:
-- `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`
-- Voice assistant handles "weekdays", "weekend", etc.
+The entity ID depends on your Home Assistant language. Pick the **Alarm ringing** entity in the automation editor to be sure.
 
 ## Troubleshooting
 
-### Alarms Not Triggering
-1. Check integration is enabled
-2. Verify alarms exist: "What alarms do I have?"
-3. Check logs for errors: Settings → System → Logs
-4. Ensure media player is working
+**No sound.** Speakers fetch the sound from Home Assistant, so a local URL must be set under **Settings → System → Network**. To test, play `http://<home-assistant>:8123/alarm_assistant/sounds/default.mp3` on the speaker.
 
-### No Sound
-1. Verify media player is configured
-2. Check sound files exist in `/www/alarm_sounds/`
-3. Test media player manually
-4. Check volume is not 0
+**Sentences are not understood.** Check that your voice assistant uses the Assist agent, or an AI agent with **Prefer handling commands locally** on, and that **Voice commands without AI** is on.
 
-### Voice Commands Not Working
-1. Verify your voice assistant uses an LLM conversation agent - without one it answers "Sorry, I couldn't understand that" (see [Requirements](#requirements))
-2. Check "Alarm Management" is selected for that agent (see [Enable the Tools for Your Conversation Agent](#enable-the-tools-for-your-conversation-agent))
-3. Check the integration is added under Settings → Devices & Services
-4. Try exact command: "Set an alarm for 7:30 AM"
-5. Check logs for LLM errors
+**Timers clash with Home Assistant's own timers.** Turn **Timers** off in the options.
 
-### LED Ring Not Lighting Up
-1. Test the light manually: Developer Tools → Actions → `light.turn_on` with a color, once while the device is idle and once while it plays audio
-2. Check logs for "LED ring entity ... is not available"
-3. Some voice satellite firmwares control the LED ring themselves and override what Home Assistant sets
+**LED ring stays dark or does not change.** Test the light under **Developer tools → Actions** with `light.turn_on` and a color. Some satellite firmwares repaint the ring on their own.
 
-### Timer/Alarm Won't Stop
-1. Say "Stop the alarm" or "Stop the timer"
-2. Check media player state
-3. Restart integration if needed
+Alarms are kept across restarts. Timers only live in memory and end when Home Assistant restarts.
 
-## Development
-
-Built on Home Assistant's LLM Tools framework for seamless voice integration.
-
-### Adding Custom Sounds
-1. Add MP3/WAV file to `/www/alarm_sounds/`
-2. Use "custom" as sound name
-3. Set custom path in configuration
-
-### Extending Functionality
-- Add new tools in `alarm_tools.py` or `timer_tools.py`
-- Register in `llm_functions.py`
-- Follow Home Assistant LLM Tool API
-
-## Version History
-
-- **v1.1.0** - Added stop/snooze alarm functionality
-- **v1.0.0** - Initial release with alarms, timers, multilingual support
-
-## License
-
-Open source - use and modify as needed for your Home Assistant installation.
-
-## Credits
-
-Inspired by the [LLM Intents](https://github.com/skye-harris/llm_intents) integration.
-
-<details>
-<summary>Sound Attribution</summary>
-
-All alarm sounds are licensed under Creative Commons and used with attribution:
-
-- **gentle** - "summer-rain-storm" by r2d21
-  https://freesound.org/s/759588/ - License: Creative Commons 0
-
-- **bell** - "School bell.wav" by deleted_user_7020630
-  https://freesound.org/s/378394/ - License: Creative Commons 0
-
-- **beep** - "Vandierdonck_Joan_2015_2016_alarm_beep.wav" by univ_lyon3
-  https://freesound.org/s/324415/ - License: Creative Commons 0
-
-- **chime** - "Analog Alarm Clock" by bone666138
-  https://freesound.org/s/198841/ - License: Attribution 4.0
-
-- **default** - "Roosters and dogs wake up in the small village of La Preciosita. A morning in Mexican countryside." by felix.blume
-  https://freesound.org/s/134718/ - License: Creative Commons 0
-
-</details>
-
-## Support
-
-- **Issues**: https://github.com/Pewidot/ha_voice_alarms/issues
-- **Repository**: https://github.com/Pewidot/ha_voice_alarms
-- **Documentation**: See this README
-
----
-
-**Made by Pewidot**
+[Report an issue](https://github.com/Pewidot/ha_voice_alarms/issues) with your Home Assistant version, speaker or satellite model and the log lines for `alarm_assistant` (**Settings → System → Logs**).

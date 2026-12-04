@@ -301,12 +301,17 @@ class VoiceHandler:
             return self.text["next"].format(**fields)
         return self.text["next_named"].format(name=alarm["name"], **fields)
 
+    def _deleted_count(self, count: int) -> str:
+        if count == 1:
+            return self.text["deleted_single"]
+        return self.text["deleted_many"].format(count=count)
+
     async def _delete_all(self, manager, slots, device_id) -> str:
         ids = [a["id"] for a in manager.alarms()]
         if not ids:
             return self.text["list_none"]
         count = await manager.async_delete_alarms(ids)
-        return self.text["deleted_many"].format(count=count)
+        return self._deleted_count(count)
 
     async def _delete(self, manager, slots, device_id) -> str:
         query = slots.get("query", "").strip()
@@ -360,7 +365,7 @@ class VoiceHandler:
     async def _delete_found(self, manager, alarms: list[dict]) -> str:
         count = await manager.async_delete_alarms([a["id"] for a in alarms])
         if len(alarms) > 1:
-            return self.text["deleted_many"].format(count=count)
+            return self._deleted_count(count)
         alarm = alarms[0]
         if not self._is_default_name(alarm["name"]):
             return self.text["deleted_named"].format(name=alarm["name"])
