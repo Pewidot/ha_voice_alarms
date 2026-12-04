@@ -15,6 +15,7 @@ from .const import (
     CONF_ALARM_SOUND,
     CONF_ALARM_VOLUME,
     CONF_CUSTOM_SOUND_PATH,
+    CONF_TIMER_SOUND,
     DOMAIN,
     LEGACY_CUSTOM_SOUND,
     SERVICE_DEFAULTS,
@@ -29,21 +30,29 @@ def _config(hass: HomeAssistant) -> dict:
     return hass.data.get(DOMAIN, {}).get("config", {})
 
 
-def resolve_sound_name(hass: HomeAssistant, sound: str | None) -> str:
+def resolve_sound_name(
+    hass: HomeAssistant, sound: str | None, kind: str = "alarm"
+) -> str:
     """Return the sound to play.
 
     No sound, or "default", means the sound chosen in the integration
     settings. Alarms created before this change stored "default" even when
     the user never picked a sound, so they follow the setting as well.
+    Timers use the timer sound and fall back to the alarm sound.
     """
-    if not sound or sound == "default":
-        return _config(hass).get(CONF_ALARM_SOUND) or SERVICE_DEFAULTS[CONF_ALARM_SOUND]
-    return sound
+    if sound and sound != "default":
+        return sound
+    config = _config(hass)
+    if kind == "timer" and config.get(CONF_TIMER_SOUND):
+        return config[CONF_TIMER_SOUND]
+    return config.get(CONF_ALARM_SOUND) or SERVICE_DEFAULTS[CONF_ALARM_SOUND]
 
 
-def resolve_sound_url(hass: HomeAssistant, sound: str | None) -> str:
+def resolve_sound_url(
+    hass: HomeAssistant, sound: str | None, kind: str = "alarm"
+) -> str:
     """Return a URL the media player can fetch."""
-    name = resolve_sound_name(hass, sound)
+    name = resolve_sound_name(hass, sound, kind)
     # Many media players cannot resolve a path like /alarm_assistant/...
     # on their own, so send a full URL to Home Assistant.
     try:
@@ -65,7 +74,10 @@ def resolve_sound_url(hass: HomeAssistant, sound: str | None) -> str:
 
 
 async def async_play_sound(
-    hass: HomeAssistant, sound: str | None, media_player: str | None
+    hass: HomeAssistant,
+    sound: str | None,
+    media_player: str | None,
+    kind: str = "alarm",
 ) -> str | None:
     """Set the volume and play a sound. Returns the URL that was sent."""
     if not media_player:
@@ -74,7 +86,7 @@ async def async_play_sound(
         )
         return None
 
-    url = resolve_sound_url(hass, sound)
+    url = resolve_sound_url(hass, sound, kind)
     volume = _config(hass).get(CONF_ALARM_VOLUME, SERVICE_DEFAULTS[CONF_ALARM_VOLUME])
 
     try:

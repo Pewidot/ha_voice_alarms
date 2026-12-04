@@ -11,15 +11,13 @@ from homeassistant.util import dt as dt_util
 from .alarm_storage import AlarmStorage
 from .const import (
     CONF_AUTO_DISMISS_DURATION,
-    CONF_LED_COLOR,
-    CONF_LED_ENTITY,
     CONF_MEDIA_PLAYER,
     DEFAULT_AUTO_DISMISS_DURATION,
-    DEFAULT_LED_COLOR,
     DOMAIN,
     RINGING_CHECK_INTERVAL,
     RINGING_RESTART_GRACE,
 )
+from .led import KIND_ALARM, LedController
 from .sound import async_play_sound
 
 _LOGGER = logging.getLogger(__name__)
@@ -28,20 +26,15 @@ _LOGGER = logging.getLogger(__name__)
 class AlarmManager:
     """Manages alarm scheduling and triggering."""
 
-    def __init__(self, hass: HomeAssistant):
+    def __init__(self, hass: HomeAssistant, led: LedController):
         """Initialize the alarm manager."""
         self.hass = hass
+        self.led = led
         self.storage = AlarmStorage()
         self._scheduled_timers = {}
         self._auto_dismiss_timers = {}
         self._ringing_watchdogs = {}
         self._snooze_timers = {}
-        # Who currently wants the LED ring in the alarm color (ringing alarms
-        # and finished timers). The previous LED state is saved when the first
-        # one starts and restored when the last one ends.
-        self._led_holders: set[str] = set()
-        self._saved_led: dict | None = None
-        self._led_unavailable_warned = False
         self._running = False
 
     async def start(self):
@@ -213,7 +206,9 @@ class AlarmManager:
 
             # Activate LED ring. Done after the sound is started because some
             # voice satellites repaint their LED ring on volume/playback changes
-            await self._led_acquire(f"alarm_{alarm_id}")
+            await self.led.acquire(
+                f"alarm_{alarm_id}", KIND_ALARM, effective_media_player
+            )
 
             # Keep the sound ringing until the alarm is stopped, snoozed
             # or auto-dismissed (saying the wake word interrupts playback)
@@ -277,7 +272,7 @@ class AlarmManager:
         except Exception as e:
             _LOGGER.warning("Could not dismiss notification: %s", e)
 
-        await self._led_release(f"alarm_{alarm_id}")
+        await self.led.release(f"alarm_{alarm_id}")
         return info
 
     async def async_stop_all_ringing(self, reason: str) -> list[int]:
@@ -392,7 +387,7 @@ class AlarmManager:
                 state = self.hass.states.get(media_player)
                 if state and state.state in ("playing", "buffering"):
                     if not led_refreshed:
-                        await self._set_alarm_led()
+                        await self.led.refresh(f"alarm_{alarm_id}")
                         led_refreshed = True
                     continue
                 led_refreshed = False
@@ -459,124 +454,6 @@ class AlarmManager:
         )
         self._auto_dismiss_timers[alarm_id] = cancel_timer
         _LOGGER.info("Scheduled auto-dismiss for alarm %d in %d minutes", alarm_id, auto_dismiss_minutes)
-
-    async def _led_acquire(self, holder: str):
-        """Show the alarm color, saving the previous LED state first."""
-        if not self._led_holders:
-            self._save_led_state()
-        self._led_holders.add(holder)
-        await self._set_alarm_led()
-
-    async def _led_release(self, holder: str):
-        """Restore the LED ring once nothing needs the alarm color anymore."""
-        if holder not in self._led_holders:
-            return
-        self._led_holders.discard(holder)
-        if not self._led_holders:
-            await self._restore_led_state()
-
-    def _save_led_state(self):
-        """Save the current LED ring state before changing it."""
-        config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
-        led_entity = config_data.get(CONF_LED_ENTITY)
-        self._saved_led = None
-        if not led_entity:
-            return
-
-        state = self.hass.states.get(led_entity)
-        if state is None or state.state == "unavailable":
-            return
-
-        rgb = state.attributes.get("rgb_color")
-        led_color = config_data.get(CONF_LED_COLOR, DEFAULT_LED_COLOR)
-        if (
-            state.state == "on"
-            and rgb is not None
-            and list(rgb) == list(led_color)
-            and state.attributes.get("brightness") == 255
-        ):
-            # Still showing the alarm color from an earlier ring that was not
-            # cleaned up. Saving that would keep the ring red forever.
-            self._saved_led = {"state": "off"}
-        else:
-            self._saved_led = {
-                "state": state.state,
-                "brightness": state.attributes.get("brightness"),
-                "rgb_color": rgb,
-            }
-        _LOGGER.debug("Saved LED state: %s", self._saved_led)
-
-    async def _set_alarm_led(self):
-        """Set the LED ring to the alarm color."""
-        config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
-        led_entity = config_data.get(CONF_LED_ENTITY)
-        if not led_entity:
-            return
-
-        state = self.hass.states.get(led_entity)
-        if state is None or state.state == "unavailable":
-            # Warn only once, this is called repeatedly while an alarm rings
-            if not self._led_unavailable_warned:
-                _LOGGER.warning(
-                    "LED ring entity %s is not available, cannot set alarm color",
-                    led_entity,
-                )
-                self._led_unavailable_warned = True
-            return
-        self._led_unavailable_warned = False
-
-        led_color = config_data.get(CONF_LED_COLOR, DEFAULT_LED_COLOR)
-
-        try:
-            await self.hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": led_entity,
-                    "rgb_color": led_color,
-                    "brightness": 255,
-                },
-                blocking=False,
-            )
-            _LOGGER.info("Set LED ring to alarm color: %s", led_color)
-        except Exception as e:
-            _LOGGER.warning("Could not set LED ring: %s", e)
-
-    async def _restore_led_state(self):
-        """Restore the LED ring to its previous state."""
-        config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
-        led_entity = config_data.get(CONF_LED_ENTITY)
-        saved, self._saved_led = self._saved_led, None
-        if not led_entity:
-            return
-
-        # Without a saved state (the ring was unavailable when the alarm
-        # started) switch it off rather than leaving the alarm color on.
-        saved = saved or {"state": "off"}
-
-        try:
-            if saved["state"] != "on":
-                await self.hass.services.async_call(
-                    "light",
-                    "turn_off",
-                    {"entity_id": led_entity},
-                    blocking=False,
-                )
-            else:
-                service_data = {"entity_id": led_entity}
-                if saved.get("brightness") is not None:
-                    service_data["brightness"] = saved["brightness"]
-                if saved.get("rgb_color") is not None:
-                    service_data["rgb_color"] = list(saved["rgb_color"])
-                await self.hass.services.async_call(
-                    "light",
-                    "turn_on",
-                    service_data,
-                    blocking=False,
-                )
-            _LOGGER.info("Restored LED ring state")
-        except Exception as e:
-            _LOGGER.warning("Could not restore LED ring: %s", e)
 
     async def reschedule_all(self):
         """Reschedule all alarms (useful after configuration changes)."""

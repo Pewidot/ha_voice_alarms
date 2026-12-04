@@ -2,44 +2,157 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configurazione Assistente Sveglia Vocale",
-        "description": "Configura il tuo sistema di allarmi controllato dalla voce",
+        "title": "Voice Alarm Assistant",
+        "description": "Sveglie e timer per il tuo assistente vocale. Puoi cambiare tutto più tardi da Configura.",
         "data": {
-          "alarm_enabled": "Abilita Gestione Allarmi",
-          "media_player_entity": "Lettore Multimediale per Suoni Allarme",
-          "alarm_sound": "Suono Allarme Predefinito",
-          "alarm_volume": "Volume Allarme (0,0 - 1,0)",
-          "snooze_duration": "Durata Snooze (minuti)",
-          "auto_dismiss_duration": "Disattivazione Automatica (minuti)",
-          "custom_sound_path": "Percorso File Audio Personalizzato",
-          "led_entity": "Entità Anello LED (Opzionale)",
-          "led_alarm_color": "Colore LED Allarme"
+          "alarm_enabled": "Sveglie",
+          "timer_enabled": "Timer",
+          "media_player_entity": "Altoparlante predefinito"
+        },
+        "data_description": {
+          "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
+          "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
+          "media_player_entity": "Riproduce sveglie e timer quando non è scelto un altro altoparlante."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Sveglie",
+            "data": {
+              "alarm_sound": "Suono",
+              "snooze_duration": "Durata del posticipo",
+              "auto_dismiss_duration": "Smetti di suonare dopo"
+            },
+            "data_description": {
+              "alarm_sound": "Usato quando non viene chiesto un suono preciso.",
+              "auto_dismiss_duration": "Una sveglia che nessuno ferma si zittisce dopo questo tempo."
+            }
+          },
+          "timers": {
+            "name": "Timer",
+            "data": {
+              "timer_sound": "Suono"
+            }
+          },
+          "sound": {
+            "name": "Suono",
+            "data": {
+              "alarm_volume": "Volume",
+              "custom_sound_path": "File audio personale"
+            },
+            "data_description": {
+              "alarm_volume": "Volume di sveglie e timer, da 0 a 1.",
+              "custom_sound_path": "Usato per il suono «File personale». Un percorso come /local/sounds/sveglia.mp3 (file in /config/www/sounds) o un URL completo."
+            }
+          },
+          "led": {
+            "name": "Anello LED",
+            "description": "Accende un anello LED, ad esempio quello di un Voice PE, mentre suona una sveglia o alla fine di un timer.",
+            "data": {
+              "led_entity": "Anello LED",
+              "led_brightness": "Luminosità",
+              "alarm_led": "Usa per le sveglie",
+              "alarm_led_mode": "Effetto sveglie",
+              "led_alarm_color": "Colore sveglie",
+              "timer_led": "Usa per i timer",
+              "timer_led_mode": "Effetto timer",
+              "led_timer_color": "Colore timer",
+              "timer_led_duration": "Durata della luce dopo un timer"
+            },
+            "data_description": {
+              "led_entity": "Entità luce dell'anello LED.",
+              "timer_led_duration": "Per quanto tempo il LED resta acceso alla fine di un timer."
+            }
+          }
         }
       }
     },
-    "error": {
-      "single_instance_allowed": "È consentita solo un'istanza dell'Assistente Sveglia Vocale."
-    },
     "abort": {
-      "single_instance_allowed": "È consentita solo un'istanza di questa integrazione."
+      "single_instance_allowed": "Voice Alarm Assistant è già configurato."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Opzioni Assistente Sveglia Vocale",
-        "description": "Aggiorna la configurazione del tuo sistema di allarmi",
+        "title": "Impostazioni di Voice Alarm Assistant",
         "data": {
-          "alarm_enabled": "Abilita Gestione Allarmi",
-          "media_player_entity": "Lettore Multimediale per Suoni Allarme",
-          "alarm_sound": "Suono Allarme Predefinito",
-          "alarm_volume": "Volume Allarme (0,0 - 1,0)",
-          "snooze_duration": "Durata Snooze (minuti)",
-          "auto_dismiss_duration": "Disattivazione Automatica (minuti)",
-          "custom_sound_path": "Percorso File Audio Personalizzato",
-          "led_entity": "Entità Anello LED (Opzionale)",
-          "led_alarm_color": "Colore LED Allarme"
+          "alarm_enabled": "Sveglie",
+          "timer_enabled": "Timer",
+          "media_player_entity": "Altoparlante predefinito"
+        },
+        "data_description": {
+          "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
+          "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
+          "media_player_entity": "Riproduce sveglie e timer quando non è scelto un altro altoparlante."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Sveglie",
+            "data": {
+              "alarm_sound": "Suono",
+              "snooze_duration": "Durata del posticipo",
+              "auto_dismiss_duration": "Smetti di suonare dopo"
+            },
+            "data_description": {
+              "alarm_sound": "Usato quando non viene chiesto un suono preciso.",
+              "auto_dismiss_duration": "Una sveglia che nessuno ferma si zittisce dopo questo tempo."
+            }
+          },
+          "timers": {
+            "name": "Timer",
+            "data": {
+              "timer_sound": "Suono"
+            }
+          },
+          "sound": {
+            "name": "Suono",
+            "data": {
+              "alarm_volume": "Volume",
+              "custom_sound_path": "File audio personale"
+            },
+            "data_description": {
+              "alarm_volume": "Volume di sveglie e timer, da 0 a 1.",
+              "custom_sound_path": "Usato per il suono «File personale». Un percorso come /local/sounds/sveglia.mp3 (file in /config/www/sounds) o un URL completo."
+            }
+          },
+          "led": {
+            "name": "Anello LED",
+            "description": "Accende un anello LED, ad esempio quello di un Voice PE, mentre suona una sveglia o alla fine di un timer.",
+            "data": {
+              "led_entity": "Anello LED",
+              "led_brightness": "Luminosità",
+              "alarm_led": "Usa per le sveglie",
+              "alarm_led_mode": "Effetto sveglie",
+              "led_alarm_color": "Colore sveglie",
+              "timer_led": "Usa per i timer",
+              "timer_led_mode": "Effetto timer",
+              "led_timer_color": "Colore timer",
+              "timer_led_duration": "Durata della luce dopo un timer"
+            },
+            "data_description": {
+              "led_entity": "Entità luce dell'anello LED.",
+              "timer_led_duration": "Per quanto tempo il LED resta acceso alla fine di un timer."
+            }
+          }
         }
+      }
+    }
+  },
+  "selector": {
+    "sound": {
+      "options": {
+        "default": "Predefinito",
+        "gentle": "Delicato",
+        "beep": "Bip",
+        "chime": "Carillon",
+        "bell": "Campana",
+        "custom": "File personale"
+      }
+    },
+    "led_mode": {
+      "options": {
+        "solid": "Fisso",
+        "blink": "Lampeggiante",
+        "pulse": "Pulsante"
       }
     }
   }

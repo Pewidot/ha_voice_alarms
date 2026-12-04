@@ -2,44 +2,157 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configuration de l'Assistant d'Alarme Vocale",
-        "description": "Configurez votre système d'alarme contrôlé par la voix",
+        "title": "Voice Alarm Assistant",
+        "description": "Des alarmes et des minuteurs pour votre assistant vocal. Vous pourrez tout modifier plus tard via Configurer.",
         "data": {
-          "alarm_enabled": "Activer la Gestion des Alarmes",
-          "media_player_entity": "Lecteur Multimédia pour Sons d'Alarme",
-          "alarm_sound": "Son d'Alarme par Défaut",
-          "alarm_volume": "Volume d'Alarme (0,0 - 1,0)",
-          "snooze_duration": "Durée de Répétition (minutes)",
-          "auto_dismiss_duration": "Arrêt Automatique (minutes)",
-          "custom_sound_path": "Chemin du Fichier Son Personnalisé",
-          "led_entity": "Entité Anneau LED (Optionnel)",
-          "led_alarm_color": "Couleur LED d'Alarme"
+          "alarm_enabled": "Alarmes",
+          "timer_enabled": "Minuteurs",
+          "media_player_entity": "Haut-parleur par défaut"
+        },
+        "data_description": {
+          "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
+          "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
+          "media_player_entity": "Joue les alarmes et les minuteurs quand aucun autre haut-parleur n'est choisi."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Alarmes",
+            "data": {
+              "alarm_sound": "Son",
+              "snooze_duration": "Durée du rappel",
+              "auto_dismiss_duration": "Arrêter la sonnerie après"
+            },
+            "data_description": {
+              "alarm_sound": "Utilisé quand aucun son précis n'est demandé.",
+              "auto_dismiss_duration": "Une alarme que personne n'arrête se tait après ce délai."
+            }
+          },
+          "timers": {
+            "name": "Minuteurs",
+            "data": {
+              "timer_sound": "Son"
+            }
+          },
+          "sound": {
+            "name": "Son",
+            "data": {
+              "alarm_volume": "Volume",
+              "custom_sound_path": "Fichier son personnel"
+            },
+            "data_description": {
+              "alarm_volume": "Volume des alarmes et des minuteurs, de 0 à 1.",
+              "custom_sound_path": "Utilisé pour le son « Fichier personnel ». Un chemin comme /local/sounds/reveil.mp3 (fichier dans /config/www/sounds) ou une URL complète."
+            }
+          },
+          "led": {
+            "name": "Anneau LED",
+            "description": "Allume un anneau LED, par exemple celui d'un Voice PE, pendant qu'une alarme sonne ou à la fin d'un minuteur.",
+            "data": {
+              "led_entity": "Anneau LED",
+              "led_brightness": "Luminosité",
+              "alarm_led": "Utiliser pour les alarmes",
+              "alarm_led_mode": "Effet des alarmes",
+              "led_alarm_color": "Couleur des alarmes",
+              "timer_led": "Utiliser pour les minuteurs",
+              "timer_led_mode": "Effet des minuteurs",
+              "led_timer_color": "Couleur des minuteurs",
+              "timer_led_duration": "Durée d'éclairage après un minuteur"
+            },
+            "data_description": {
+              "led_entity": "Entité lumière de l'anneau LED.",
+              "timer_led_duration": "Durée pendant laquelle la LED reste allumée à la fin d'un minuteur."
+            }
+          }
         }
       }
     },
-    "error": {
-      "single_instance_allowed": "Une seule instance de l'Assistant d'Alarme Vocale est autorisée."
-    },
     "abort": {
-      "single_instance_allowed": "Une seule instance de cette intégration est autorisée."
+      "single_instance_allowed": "Voice Alarm Assistant est déjà configuré."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Options de l'Assistant d'Alarme Vocale",
-        "description": "Mettez à jour la configuration de votre système d'alarme",
+        "title": "Paramètres de Voice Alarm Assistant",
         "data": {
-          "alarm_enabled": "Activer la Gestion des Alarmes",
-          "media_player_entity": "Lecteur Multimédia pour Sons d'Alarme",
-          "alarm_sound": "Son d'Alarme par Défaut",
-          "alarm_volume": "Volume d'Alarme (0,0 - 1,0)",
-          "snooze_duration": "Durée de Répétition (minutes)",
-          "auto_dismiss_duration": "Arrêt Automatique (minutes)",
-          "custom_sound_path": "Chemin du Fichier Son Personnalisé",
-          "led_entity": "Entité Anneau LED (Optionnel)",
-          "led_alarm_color": "Couleur LED d'Alarme"
+          "alarm_enabled": "Alarmes",
+          "timer_enabled": "Minuteurs",
+          "media_player_entity": "Haut-parleur par défaut"
+        },
+        "data_description": {
+          "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
+          "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
+          "media_player_entity": "Joue les alarmes et les minuteurs quand aucun autre haut-parleur n'est choisi."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Alarmes",
+            "data": {
+              "alarm_sound": "Son",
+              "snooze_duration": "Durée du rappel",
+              "auto_dismiss_duration": "Arrêter la sonnerie après"
+            },
+            "data_description": {
+              "alarm_sound": "Utilisé quand aucun son précis n'est demandé.",
+              "auto_dismiss_duration": "Une alarme que personne n'arrête se tait après ce délai."
+            }
+          },
+          "timers": {
+            "name": "Minuteurs",
+            "data": {
+              "timer_sound": "Son"
+            }
+          },
+          "sound": {
+            "name": "Son",
+            "data": {
+              "alarm_volume": "Volume",
+              "custom_sound_path": "Fichier son personnel"
+            },
+            "data_description": {
+              "alarm_volume": "Volume des alarmes et des minuteurs, de 0 à 1.",
+              "custom_sound_path": "Utilisé pour le son « Fichier personnel ». Un chemin comme /local/sounds/reveil.mp3 (fichier dans /config/www/sounds) ou une URL complète."
+            }
+          },
+          "led": {
+            "name": "Anneau LED",
+            "description": "Allume un anneau LED, par exemple celui d'un Voice PE, pendant qu'une alarme sonne ou à la fin d'un minuteur.",
+            "data": {
+              "led_entity": "Anneau LED",
+              "led_brightness": "Luminosité",
+              "alarm_led": "Utiliser pour les alarmes",
+              "alarm_led_mode": "Effet des alarmes",
+              "led_alarm_color": "Couleur des alarmes",
+              "timer_led": "Utiliser pour les minuteurs",
+              "timer_led_mode": "Effet des minuteurs",
+              "led_timer_color": "Couleur des minuteurs",
+              "timer_led_duration": "Durée d'éclairage après un minuteur"
+            },
+            "data_description": {
+              "led_entity": "Entité lumière de l'anneau LED.",
+              "timer_led_duration": "Durée pendant laquelle la LED reste allumée à la fin d'un minuteur."
+            }
+          }
         }
+      }
+    }
+  },
+  "selector": {
+    "sound": {
+      "options": {
+        "default": "Par défaut",
+        "gentle": "Doux",
+        "beep": "Bip",
+        "chime": "Carillon",
+        "bell": "Cloche",
+        "custom": "Fichier personnel"
+      }
+    },
+    "led_mode": {
+      "options": {
+        "solid": "Fixe",
+        "blink": "Clignotant",
+        "pulse": "Pulsation"
       }
     }
   }

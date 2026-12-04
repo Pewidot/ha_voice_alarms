@@ -9,19 +9,21 @@ ADDON_NAME = "Voice Alarm Assistant"
 
 ALARM_API_NAME = "Alarm Management"
 
-ALARM_SERVICES_PROMPT = """
+ALARM_PROMPT = """
 You have access to alarm management tools to help users set, list, and delete alarms.
 - When a user asks to set an alarm, use the set_alarm tool
 - When a user asks what alarms are set, use the list_alarms tool
 - When a user asks to delete or cancel an alarm, use the delete_alarm tool
 - When a user asks to stop or dismiss a ringing alarm, use the stop_alarm tool
 - When a user asks to snooze a ringing alarm, use the snooze_alarm tool
+""".strip()
+
+TIMER_PROMPT = """
 You also have access to timer tools:
 - When a user asks to set a timer, use the set_timer tool
 - When a user asks what timers are running, use the list_timers tool
 - When a user asks to cancel a timer, use the cancel_timer tool
 - When a user asks to stop a timer, use the cancel_timer tool
-When setting an alarm or timer, you can optionally specify a target media_player entity ID to play the sound on a specific device. If not specified, the globally configured default media player is used.
 """.strip()
 
 # Configuration constants
@@ -78,5 +80,21 @@ RINGING_RESTART_GRACE = 5  # seconds to wait before restarting interrupted playb
 
 # LED ring control
 CONF_LED_ENTITY = "led_entity"
-CONF_LED_COLOR = "led_alarm_color"
+CONF_LED_BRIGHTNESS = "led_brightness"  # percent
+CONF_ALARM_LED = "alarm_led"
+CONF_ALARM_LED_MODE = "alarm_led_mode"
+CONF_LED_COLOR = "led_alarm_color"  # key kept from older versions
+CONF_TIMER_LED = "timer_led"
+CONF_TIMER_LED_MODE = "timer_led_mode"
+CONF_TIMER_LED_COLOR = "led_timer_color"
+CONF_TIMER_LED_DURATION = "timer_led_duration"  # seconds
+
+LED_MODES = ["solid", "blink", "pulse"]
+DEFAULT_LED_MODE = "solid"
+DEFAULT_LED_BRIGHTNESS = 100
 DEFAULT_LED_COLOR = [255, 0, 0]  # Red
+DEFAULT_TIMER_LED_COLOR = [255, 140, 0]  # Orange
+DEFAULT_TIMER_LED_DURATION = 30
+LED_BLINK_INTERVAL = 0.8  # seconds on, then the same off
+LED_PULSE_INTERVAL = 1.5  # seconds per fade
+LED_PULSE_LOW = 0.1  # share of the brightness at the bottom of a pulse

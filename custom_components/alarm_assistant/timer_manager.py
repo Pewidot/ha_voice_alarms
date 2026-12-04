@@ -2,8 +2,15 @@
 import logging
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.event import async_call_later
 
-from .const import CONF_MEDIA_PLAYER, DOMAIN
+from .const import (
+    CONF_MEDIA_PLAYER,
+    CONF_TIMER_LED_DURATION,
+    DEFAULT_TIMER_LED_DURATION,
+    DOMAIN,
+)
+from .led import KIND_TIMER, LedController
 from .sound import async_play_sound
 from .timer_storage import TimerStorage
 
@@ -13,10 +20,19 @@ _LOGGER = logging.getLogger(__name__)
 class TimerManager:
     """Manages timer completion actions."""
 
-    def __init__(self, hass: HomeAssistant):
+    def __init__(self, hass: HomeAssistant, led: LedController):
         """Initialize the timer manager."""
         self.hass = hass
+        self.led = led
         self.storage = TimerStorage()
+        self._led_off_timers = {}
+
+    async def stop(self):
+        """Cancel pending LED resets and give the LED ring back."""
+        for cancel in self._led_off_timers.values():
+            cancel()
+        self._led_off_timers.clear()
+        await self.led.async_release_all()
 
     async def trigger_timer(self, timer_id: int):
         """Trigger a timer (play sound, send notification, etc.)."""
@@ -31,13 +47,27 @@ class TimerManager:
         _LOGGER.info("Timer completed: %d (%s)", timer_id, timer_name)
 
         try:
-            # Activate LED ring briefly
-            alarm_manager = self.hass.data.get(DOMAIN, {}).get("alarm_manager")
-            if alarm_manager:
-                await alarm_manager._led_acquire(f"timer_{timer_id}")
+            config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
+            media_player = timer_media_player or config_data.get(CONF_MEDIA_PLAYER)
 
             # Play timer sound
             await self._play_timer_sound(timer_sound, media_player_override=timer_media_player)
+
+            # Show the timer on the LED ring for a while
+            holder = f"timer_{timer_id}"
+            await self.led.acquire(holder, KIND_TIMER, media_player)
+
+            async def led_off(now, holder=holder):
+                self._led_off_timers.pop(holder, None)
+                await self.led.release(holder)
+
+            if cancel := self._led_off_timers.pop(holder, None):
+                cancel()
+            self._led_off_timers[holder] = async_call_later(
+                self.hass,
+                config_data.get(CONF_TIMER_LED_DURATION, DEFAULT_TIMER_LED_DURATION),
+                led_off,
+            )
 
             # Send notification
             await self._send_notification(timer_name)
@@ -48,15 +78,6 @@ class TimerManager:
             # Cleanup old timers
             self.storage.cleanup_completed()
 
-            # Schedule LED restore after 30 seconds
-            if alarm_manager:
-                from homeassistant.helpers.event import async_call_later
-
-                async def restore_led(now):
-                    await alarm_manager._led_release(f"timer_{timer_id}")
-
-                async_call_later(self.hass, 30, restore_led)
-
         except Exception as e:
             _LOGGER.error("Error triggering timer %d: %s", timer_id, e)
 
@@ -65,7 +86,7 @@ class TimerManager:
         config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
         media_player = media_player_override or config_data.get(CONF_MEDIA_PLAYER)
         try:
-            await async_play_sound(self.hass, sound, media_player)
+            await async_play_sound(self.hass, sound, media_player, kind="timer")
         except Exception as e:
             _LOGGER.error("Error playing timer sound: %s", e)
 

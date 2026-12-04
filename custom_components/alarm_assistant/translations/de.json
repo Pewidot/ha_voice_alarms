@@ -2,44 +2,157 @@
   "config": {
     "step": {
       "user": {
-        "title": "Voice Alarm Assistant Konfiguration",
-        "description": "Konfigurieren Sie Ihr sprachgesteuertes Alarmsystem",
+        "title": "Voice Alarm Assistant",
+        "description": "Wecker und Timer für deinen Sprachassistenten. Alles lässt sich später unter Konfigurieren ändern.",
         "data": {
-          "alarm_enabled": "Alarmverwaltung aktivieren",
-          "media_player_entity": "Medienplayer für Alarmtöne",
-          "alarm_sound": "Standard-Alarmton",
-          "alarm_volume": "Alarmlautstärke (0,0 - 1,0)",
-          "snooze_duration": "Schlummerdauer (Minuten)",
-          "auto_dismiss_duration": "Automatische Abschaltung (Minuten)",
-          "custom_sound_path": "Benutzerdefinierter Sound-Dateipfad",
-          "led_entity": "LED-Ring Entität (Optional)",
-          "led_alarm_color": "Alarm-LED-Farbe"
+          "alarm_enabled": "Wecker",
+          "timer_enabled": "Timer",
+          "media_player_entity": "Standard-Lautsprecher"
+        },
+        "data_description": {
+          "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
+          "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
+          "media_player_entity": "Spielt Wecker und Timer ab, wenn kein anderer Lautsprecher gewählt ist."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Wecker",
+            "data": {
+              "alarm_sound": "Ton",
+              "snooze_duration": "Schlummerzeit",
+              "auto_dismiss_duration": "Klingeln beenden nach"
+            },
+            "data_description": {
+              "alarm_sound": "Wird genutzt, wenn kein bestimmter Ton gewünscht ist.",
+              "auto_dismiss_duration": "Ein Wecker, den niemand stoppt, verstummt nach dieser Zeit."
+            }
+          },
+          "timers": {
+            "name": "Timer",
+            "data": {
+              "timer_sound": "Ton"
+            }
+          },
+          "sound": {
+            "name": "Ton",
+            "data": {
+              "alarm_volume": "Lautstärke",
+              "custom_sound_path": "Eigene Tondatei"
+            },
+            "data_description": {
+              "alarm_volume": "Lautstärke für Wecker und Timer, von 0 bis 1.",
+              "custom_sound_path": "Wird für den Ton „Eigene Datei“ genutzt. Ein Pfad wie /local/sounds/wecker.mp3 (Datei in /config/www/sounds) oder eine vollständige URL."
+            }
+          },
+          "led": {
+            "name": "LED-Ring",
+            "description": "Lässt einen LED-Ring, zum Beispiel am Voice PE, leuchten, solange ein Wecker klingelt oder nachdem ein Timer abgelaufen ist.",
+            "data": {
+              "led_entity": "LED-Ring",
+              "led_brightness": "Helligkeit",
+              "alarm_led": "Für Wecker nutzen",
+              "alarm_led_mode": "Effekt bei Weckern",
+              "led_alarm_color": "Farbe bei Weckern",
+              "timer_led": "Für Timer nutzen",
+              "timer_led_mode": "Effekt bei Timern",
+              "led_timer_color": "Farbe bei Timern",
+              "timer_led_duration": "Leuchtdauer nach Timer"
+            },
+            "data_description": {
+              "led_entity": "Licht-Entität des LED-Rings.",
+              "timer_led_duration": "So lange leuchtet die LED, nachdem ein Timer abgelaufen ist."
+            }
+          }
         }
       }
     },
-    "error": {
-      "single_instance_allowed": "Es ist nur eine Instanz des Voice Alarm Assistant erlaubt."
-    },
     "abort": {
-      "single_instance_allowed": "Nur eine Instanz dieser Integration ist erlaubt."
+      "single_instance_allowed": "Voice Alarm Assistant ist bereits eingerichtet."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Voice Alarm Assistant Optionen",
-        "description": "Aktualisieren Sie Ihre Alarmsystem-Konfiguration",
+        "title": "Voice Alarm Assistant Einstellungen",
         "data": {
-          "alarm_enabled": "Alarmverwaltung aktivieren",
-          "media_player_entity": "Medienplayer für Alarmtöne",
-          "alarm_sound": "Standard-Alarmton",
-          "alarm_volume": "Alarmlautstärke (0,0 - 1,0)",
-          "snooze_duration": "Schlummerdauer (Minuten)",
-          "auto_dismiss_duration": "Automatische Abschaltung (Minuten)",
-          "custom_sound_path": "Benutzerdefinierter Sound-Dateipfad",
-          "led_entity": "LED-Ring Entität (Optional)",
-          "led_alarm_color": "Alarm-LED-Farbe"
+          "alarm_enabled": "Wecker",
+          "timer_enabled": "Timer",
+          "media_player_entity": "Standard-Lautsprecher"
+        },
+        "data_description": {
+          "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
+          "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
+          "media_player_entity": "Spielt Wecker und Timer ab, wenn kein anderer Lautsprecher gewählt ist."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Wecker",
+            "data": {
+              "alarm_sound": "Ton",
+              "snooze_duration": "Schlummerzeit",
+              "auto_dismiss_duration": "Klingeln beenden nach"
+            },
+            "data_description": {
+              "alarm_sound": "Wird genutzt, wenn kein bestimmter Ton gewünscht ist.",
+              "auto_dismiss_duration": "Ein Wecker, den niemand stoppt, verstummt nach dieser Zeit."
+            }
+          },
+          "timers": {
+            "name": "Timer",
+            "data": {
+              "timer_sound": "Ton"
+            }
+          },
+          "sound": {
+            "name": "Ton",
+            "data": {
+              "alarm_volume": "Lautstärke",
+              "custom_sound_path": "Eigene Tondatei"
+            },
+            "data_description": {
+              "alarm_volume": "Lautstärke für Wecker und Timer, von 0 bis 1.",
+              "custom_sound_path": "Wird für den Ton „Eigene Datei“ genutzt. Ein Pfad wie /local/sounds/wecker.mp3 (Datei in /config/www/sounds) oder eine vollständige URL."
+            }
+          },
+          "led": {
+            "name": "LED-Ring",
+            "description": "Lässt einen LED-Ring, zum Beispiel am Voice PE, leuchten, solange ein Wecker klingelt oder nachdem ein Timer abgelaufen ist.",
+            "data": {
+              "led_entity": "LED-Ring",
+              "led_brightness": "Helligkeit",
+              "alarm_led": "Für Wecker nutzen",
+              "alarm_led_mode": "Effekt bei Weckern",
+              "led_alarm_color": "Farbe bei Weckern",
+              "timer_led": "Für Timer nutzen",
+              "timer_led_mode": "Effekt bei Timern",
+              "led_timer_color": "Farbe bei Timern",
+              "timer_led_duration": "Leuchtdauer nach Timer"
+            },
+            "data_description": {
+              "led_entity": "Licht-Entität des LED-Rings.",
+              "timer_led_duration": "So lange leuchtet die LED, nachdem ein Timer abgelaufen ist."
+            }
+          }
         }
+      }
+    }
+  },
+  "selector": {
+    "sound": {
+      "options": {
+        "default": "Standard",
+        "gentle": "Sanft",
+        "beep": "Piepen",
+        "chime": "Glockenspiel",
+        "bell": "Glocke",
+        "custom": "Eigene Datei"
+      }
+    },
+    "led_mode": {
+      "options": {
+        "solid": "Dauerhaft",
+        "blink": "Blinken",
+        "pulse": "Pulsieren"
       }
     }
   }

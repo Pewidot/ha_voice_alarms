@@ -2,44 +2,157 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configuración del Asistente de Alarmas por Voz",
-        "description": "Configure su sistema de alarmas controlado por voz",
+        "title": "Voice Alarm Assistant",
+        "description": "Alarmas y temporizadores para tu asistente de voz. Puedes cambiarlo todo más tarde en Configurar.",
         "data": {
-          "alarm_enabled": "Activar Gestión de Alarmas",
-          "media_player_entity": "Reproductor de Medios para Sonidos de Alarma",
-          "alarm_sound": "Sonido de Alarma Predeterminado",
-          "alarm_volume": "Volumen de Alarma (0,0 - 1,0)",
-          "snooze_duration": "Duración de Repetición (minutos)",
-          "auto_dismiss_duration": "Desactivación Automática (minutos)",
-          "custom_sound_path": "Ruta de Archivo de Sonido Personalizado",
-          "led_entity": "Entidad Anillo LED (Opcional)",
-          "led_alarm_color": "Color LED de Alarma"
+          "alarm_enabled": "Alarmas",
+          "timer_enabled": "Temporizadores",
+          "media_player_entity": "Altavoz predeterminado"
+        },
+        "data_description": {
+          "alarm_enabled": "Crea, consulta, detén y pospón alarmas por voz.",
+          "timer_enabled": "Temporizadores de esta integración. Home Assistant tiene sus propios temporizadores por voz, así que déjalo desactivado salvo que quieras los sonidos y el LED de esta integración para los temporizadores.",
+          "media_player_entity": "Reproduce alarmas y temporizadores cuando no se elige otro altavoz."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Alarmas",
+            "data": {
+              "alarm_sound": "Sonido",
+              "snooze_duration": "Tiempo para posponer",
+              "auto_dismiss_duration": "Dejar de sonar tras"
+            },
+            "data_description": {
+              "alarm_sound": "Se usa cuando no se pide un sonido concreto.",
+              "auto_dismiss_duration": "Una alarma que nadie detiene se calla tras este tiempo."
+            }
+          },
+          "timers": {
+            "name": "Temporizadores",
+            "data": {
+              "timer_sound": "Sonido"
+            }
+          },
+          "sound": {
+            "name": "Sonido",
+            "data": {
+              "alarm_volume": "Volumen",
+              "custom_sound_path": "Archivo de sonido propio"
+            },
+            "data_description": {
+              "alarm_volume": "Volumen de alarmas y temporizadores, de 0 a 1.",
+              "custom_sound_path": "Se usa con el sonido «Archivo propio». Una ruta como /local/sounds/alarma.mp3 (archivo en /config/www/sounds) o una URL completa."
+            }
+          },
+          "led": {
+            "name": "Anillo LED",
+            "description": "Ilumina un anillo LED, por ejemplo el de un Voice PE, mientras suena una alarma o al terminar un temporizador.",
+            "data": {
+              "led_entity": "Anillo LED",
+              "led_brightness": "Brillo",
+              "alarm_led": "Usar para alarmas",
+              "alarm_led_mode": "Efecto de alarma",
+              "led_alarm_color": "Color de alarma",
+              "timer_led": "Usar para temporizadores",
+              "timer_led_mode": "Efecto de temporizador",
+              "led_timer_color": "Color de temporizador",
+              "timer_led_duration": "Tiempo de luz tras un temporizador"
+            },
+            "data_description": {
+              "led_entity": "Entidad de luz del anillo LED.",
+              "timer_led_duration": "Cuánto tiempo sigue encendido el LED al terminar un temporizador."
+            }
+          }
         }
       }
     },
-    "error": {
-      "single_instance_allowed": "Solo se permite una instancia del Asistente de Alarmas por Voz."
-    },
     "abort": {
-      "single_instance_allowed": "Solo se permite una instancia de esta integración."
+      "single_instance_allowed": "Voice Alarm Assistant ya está configurado."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Opciones del Asistente de Alarmas por Voz",
-        "description": "Actualice la configuración de su sistema de alarmas",
+        "title": "Ajustes de Voice Alarm Assistant",
         "data": {
-          "alarm_enabled": "Activar Gestión de Alarmas",
-          "media_player_entity": "Reproductor de Medios para Sonidos de Alarma",
-          "alarm_sound": "Sonido de Alarma Predeterminado",
-          "alarm_volume": "Volumen de Alarma (0,0 - 1,0)",
-          "snooze_duration": "Duración de Repetición (minutos)",
-          "auto_dismiss_duration": "Desactivación Automática (minutos)",
-          "custom_sound_path": "Ruta de Archivo de Sonido Personalizado",
-          "led_entity": "Entidad Anillo LED (Opcional)",
-          "led_alarm_color": "Color LED de Alarma"
+          "alarm_enabled": "Alarmas",
+          "timer_enabled": "Temporizadores",
+          "media_player_entity": "Altavoz predeterminado"
+        },
+        "data_description": {
+          "alarm_enabled": "Crea, consulta, detén y pospón alarmas por voz.",
+          "timer_enabled": "Temporizadores de esta integración. Home Assistant tiene sus propios temporizadores por voz, así que déjalo desactivado salvo que quieras los sonidos y el LED de esta integración para los temporizadores.",
+          "media_player_entity": "Reproduce alarmas y temporizadores cuando no se elige otro altavoz."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Alarmas",
+            "data": {
+              "alarm_sound": "Sonido",
+              "snooze_duration": "Tiempo para posponer",
+              "auto_dismiss_duration": "Dejar de sonar tras"
+            },
+            "data_description": {
+              "alarm_sound": "Se usa cuando no se pide un sonido concreto.",
+              "auto_dismiss_duration": "Una alarma que nadie detiene se calla tras este tiempo."
+            }
+          },
+          "timers": {
+            "name": "Temporizadores",
+            "data": {
+              "timer_sound": "Sonido"
+            }
+          },
+          "sound": {
+            "name": "Sonido",
+            "data": {
+              "alarm_volume": "Volumen",
+              "custom_sound_path": "Archivo de sonido propio"
+            },
+            "data_description": {
+              "alarm_volume": "Volumen de alarmas y temporizadores, de 0 a 1.",
+              "custom_sound_path": "Se usa con el sonido «Archivo propio». Una ruta como /local/sounds/alarma.mp3 (archivo en /config/www/sounds) o una URL completa."
+            }
+          },
+          "led": {
+            "name": "Anillo LED",
+            "description": "Ilumina un anillo LED, por ejemplo el de un Voice PE, mientras suena una alarma o al terminar un temporizador.",
+            "data": {
+              "led_entity": "Anillo LED",
+              "led_brightness": "Brillo",
+              "alarm_led": "Usar para alarmas",
+              "alarm_led_mode": "Efecto de alarma",
+              "led_alarm_color": "Color de alarma",
+              "timer_led": "Usar para temporizadores",
+              "timer_led_mode": "Efecto de temporizador",
+              "led_timer_color": "Color de temporizador",
+              "timer_led_duration": "Tiempo de luz tras un temporizador"
+            },
+            "data_description": {
+              "led_entity": "Entidad de luz del anillo LED.",
+              "timer_led_duration": "Cuánto tiempo sigue encendido el LED al terminar un temporizador."
+            }
+          }
         }
+      }
+    }
+  },
+  "selector": {
+    "sound": {
+      "options": {
+        "default": "Predeterminado",
+        "gentle": "Suave",
+        "beep": "Pitido",
+        "chime": "Carillón",
+        "bell": "Campana",
+        "custom": "Archivo propio"
+      }
+    },
+    "led_mode": {
+      "options": {
+        "solid": "Fijo",
+        "blink": "Parpadeo",
+        "pulse": "Pulso"
       }
     }
   }

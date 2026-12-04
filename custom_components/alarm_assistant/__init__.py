@@ -13,6 +13,7 @@ from homeassistant.helpers import config_validation as cv
 
 from .alarm_manager import AlarmManager
 from .const import ADDON_NAME, SOUNDS_URL_PATH
+from .led import LedController
 from .llm_functions import cleanup_llm_functions, setup_llm_functions
 from .timer_manager import TimerManager
 
@@ -44,8 +45,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.info(f"Setting up {ADDON_NAME} for entry: %s", entry.entry_id)
 
     # Initialize the alarm manager and timer manager
-    alarm_manager = AlarmManager(hass)
-    timer_manager = TimerManager(hass)
+    led = LedController(hass)
+    alarm_manager = AlarmManager(hass, led)
+    timer_manager = TimerManager(hass, led)
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN]["alarm_manager"] = alarm_manager
     hass.data[DOMAIN]["timer_manager"] = timer_manager
@@ -73,6 +75,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     alarm_manager = hass.data[DOMAIN].get("alarm_manager")
     if alarm_manager:
         await alarm_manager.stop()
+    timer_manager = hass.data[DOMAIN].get("timer_manager")
+    if timer_manager:
+        await timer_manager.stop()
 
     # Clean up LLM functions
     await cleanup_llm_functions(hass)

@@ -10,10 +10,11 @@ from .alarm_control_tools import SnoozeAlarmTool, StopAlarmTool
 from .alarm_tools import DeleteAlarmTool, ListAlarmsTool, SetAlarmTool
 from .const import (
     ALARM_API_NAME,
-    ALARM_SERVICES_PROMPT,
+    ALARM_PROMPT,
     CONF_ALARM_ENABLED,
     CONF_TIMER_ENABLED,
     DOMAIN,
+    TIMER_PROMPT,
 )
 from .timer_tools import CancelTimerTool, ListTimersTool, SetTimerTool
 
@@ -27,16 +28,32 @@ class AlarmAPI(llm.API):
         """Initialize the API."""
         super().__init__(hass=hass, id=DOMAIN, name=name)
 
-    def get_enabled_tools(self) -> list:
-        """Get the list of enabled alarm and timer tools."""
+    def _enabled(self) -> tuple[bool, bool]:
+        """Return whether alarms and timers are switched on."""
         config_data = self.hass.data[DOMAIN].get("config", {})
         entry = next(iter(self.hass.config_entries.async_entries(DOMAIN)), None)
         if entry:
             config_data = {**config_data, **entry.options}
+        # Setups from before the timer switch existed keep their timers
+        return (
+            config_data.get(CONF_ALARM_ENABLED, True),
+            config_data.get(CONF_TIMER_ENABLED, True),
+        )
 
+    def get_prompt(self) -> str:
+        """Describe only the tools that are switched on."""
+        alarm_enabled, timer_enabled = self._enabled()
+        parts = []
+        if alarm_enabled:
+            parts.append(ALARM_PROMPT)
+        if timer_enabled:
+            parts.append(TIMER_PROMPT)
+        return "\n".join(parts)
+
+    def get_enabled_tools(self) -> list:
+        """Get the list of enabled alarm and timer tools."""
         tools = []
-        alarm_enabled = config_data.get(CONF_ALARM_ENABLED, True)
-        timer_enabled = config_data.get(CONF_TIMER_ENABLED, True)
+        alarm_enabled, timer_enabled = self._enabled()
 
         if alarm_enabled:
             tools.extend([
@@ -62,7 +79,7 @@ class AlarmAPI(llm.API):
         """Get API instance."""
         return llm.APIInstance(
             api=self,
-            api_prompt=ALARM_SERVICES_PROMPT,
+            api_prompt=self.get_prompt(),
             llm_context=llm_context,
             tools=self.get_enabled_tools(),
         )

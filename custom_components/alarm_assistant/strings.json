@@ -2,44 +2,157 @@
   "config": {
     "step": {
       "user": {
-        "title": "Voice Alarm Assistant Configuration",
-        "description": "Configure your voice-controlled alarm system",
+        "title": "Voice Alarm Assistant",
+        "description": "Alarms and timers for your voice assistant. You can change everything later under Configure.",
         "data": {
-          "alarm_enabled": "Enable Alarm Management",
-          "media_player_entity": "Media Player for Alarm Sounds",
-          "alarm_sound": "Default Alarm Sound",
-          "alarm_volume": "Alarm Volume (0.0 - 1.0)",
-          "snooze_duration": "Snooze Duration (minutes)",
-          "auto_dismiss_duration": "Auto-Dismiss Duration (minutes)",
-          "custom_sound_path": "Custom Sound File Path",
-          "led_entity": "LED Ring Entity (Optional)",
-          "led_alarm_color": "Alarm LED Color"
+          "alarm_enabled": "Alarms",
+          "timer_enabled": "Timers",
+          "media_player_entity": "Default speaker"
+        },
+        "data_description": {
+          "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
+          "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
+          "media_player_entity": "Plays alarms and timers when no other speaker is chosen."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Alarms",
+            "data": {
+              "alarm_sound": "Sound",
+              "snooze_duration": "Snooze time",
+              "auto_dismiss_duration": "Stop ringing after"
+            },
+            "data_description": {
+              "alarm_sound": "Used when no sound is asked for.",
+              "auto_dismiss_duration": "An alarm nobody stops goes quiet after this time."
+            }
+          },
+          "timers": {
+            "name": "Timers",
+            "data": {
+              "timer_sound": "Sound"
+            }
+          },
+          "sound": {
+            "name": "Sound",
+            "data": {
+              "alarm_volume": "Volume",
+              "custom_sound_path": "Custom sound file"
+            },
+            "data_description": {
+              "alarm_volume": "Volume for alarms and timers, from 0 to 1.",
+              "custom_sound_path": "Used for the sound \"Custom file\". A path like /local/sounds/wake.mp3 (file in /config/www/sounds) or a full URL."
+            }
+          },
+          "led": {
+            "name": "LED ring",
+            "description": "Light up an LED ring, for example on a Voice PE, while an alarm rings or after a timer ends.",
+            "data": {
+              "led_entity": "LED ring",
+              "led_brightness": "Brightness",
+              "alarm_led": "Use for alarms",
+              "alarm_led_mode": "Alarm effect",
+              "led_alarm_color": "Alarm color",
+              "timer_led": "Use for timers",
+              "timer_led_mode": "Timer effect",
+              "led_timer_color": "Timer color",
+              "timer_led_duration": "Timer light time"
+            },
+            "data_description": {
+              "led_entity": "Light entity of the LED ring.",
+              "timer_led_duration": "How long the LED stays on after a timer ends."
+            }
+          }
         }
       }
     },
-    "error": {
-      "single_instance_allowed": "Only a single instance of Voice Alarm Assistant is allowed."
-    },
     "abort": {
-      "single_instance_allowed": "Only one instance of this integration is allowed."
+      "single_instance_allowed": "Voice Alarm Assistant is already set up."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Voice Alarm Assistant Options",
-        "description": "Update your alarm system configuration",
+        "title": "Voice Alarm Assistant settings",
         "data": {
-          "alarm_enabled": "Enable Alarm Management",
-          "media_player_entity": "Media Player for Alarm Sounds",
-          "alarm_sound": "Default Alarm Sound",
-          "alarm_volume": "Alarm Volume (0.0 - 1.0)",
-          "snooze_duration": "Snooze Duration (minutes)",
-          "auto_dismiss_duration": "Auto-Dismiss Duration (minutes)",
-          "custom_sound_path": "Custom Sound File Path",
-          "led_entity": "LED Ring Entity (Optional)",
-          "led_alarm_color": "Alarm LED Color"
+          "alarm_enabled": "Alarms",
+          "timer_enabled": "Timers",
+          "media_player_entity": "Default speaker"
+        },
+        "data_description": {
+          "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
+          "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
+          "media_player_entity": "Plays alarms and timers when no other speaker is chosen."
+        },
+        "sections": {
+          "alarms": {
+            "name": "Alarms",
+            "data": {
+              "alarm_sound": "Sound",
+              "snooze_duration": "Snooze time",
+              "auto_dismiss_duration": "Stop ringing after"
+            },
+            "data_description": {
+              "alarm_sound": "Used when no sound is asked for.",
+              "auto_dismiss_duration": "An alarm nobody stops goes quiet after this time."
+            }
+          },
+          "timers": {
+            "name": "Timers",
+            "data": {
+              "timer_sound": "Sound"
+            }
+          },
+          "sound": {
+            "name": "Sound",
+            "data": {
+              "alarm_volume": "Volume",
+              "custom_sound_path": "Custom sound file"
+            },
+            "data_description": {
+              "alarm_volume": "Volume for alarms and timers, from 0 to 1.",
+              "custom_sound_path": "Used for the sound \"Custom file\". A path like /local/sounds/wake.mp3 (file in /config/www/sounds) or a full URL."
+            }
+          },
+          "led": {
+            "name": "LED ring",
+            "description": "Light up an LED ring, for example on a Voice PE, while an alarm rings or after a timer ends.",
+            "data": {
+              "led_entity": "LED ring",
+              "led_brightness": "Brightness",
+              "alarm_led": "Use for alarms",
+              "alarm_led_mode": "Alarm effect",
+              "led_alarm_color": "Alarm color",
+              "timer_led": "Use for timers",
+              "timer_led_mode": "Timer effect",
+              "led_timer_color": "Timer color",
+              "timer_led_duration": "Timer light time"
+            },
+            "data_description": {
+              "led_entity": "Light entity of the LED ring.",
+              "timer_led_duration": "How long the LED stays on after a timer ends."
+            }
+          }
         }
+      }
+    }
+  },
+  "selector": {
+    "sound": {
+      "options": {
+        "default": "Default",
+        "gentle": "Gentle",
+        "beep": "Beep",
+        "chime": "Chime",
+        "bell": "Bell",
+        "custom": "Custom file"
+      }
+    },
+    "led_mode": {
+      "options": {
+        "solid": "Solid",
+        "blink": "Blink",
+        "pulse": "Pulse"
       }
     }
   }
