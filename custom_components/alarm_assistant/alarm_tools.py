@@ -259,52 +259,40 @@ class DeleteAlarmTool(llm.Tool):
 
         try:
             storage = AlarmStorage()
+            alarms = storage.get_all_alarms()
 
             if delete_all:
-                count = storage.delete_all_alarms()
-                # Reschedule all alarms in alarm manager (clears old ones)
-                alarm_manager = hass.data.get(DOMAIN, {}).get("alarm_manager")
-                if alarm_manager:
-                    await alarm_manager.reschedule_all()
-                return self.wrap_response(
-                    {
-                        "success": True,
-                        "deleted_count": count,
-                        "message": f"Deleted all {count} alarm{'s' if count != 1 else ''}",
-                    }
-                )
+                ids = [a["id"] for a in alarms]
+            elif alarm_id is not None:
+                ids = [a["id"] for a in alarms if a["id"] == alarm_id]
+                if not ids:
+                    return {"error": f"Alarm with ID {alarm_id} not found"}
+            elif name:
+                ids = [a["id"] for a in alarms if name.lower() in a["name"].lower()]
+                if not ids:
+                    return {"error": f"No alarms found matching '{name}'"}
+            else:
+                return {
+                    "error": "Please specify alarm_id, name, or delete_all to delete alarms"
+                }
 
-            if alarm_id is not None:
-                success = storage.delete_alarm(alarm_id)
-                if success:
-                    # Reschedule all alarms in alarm manager (removes deleted ones)
-                    alarm_manager = hass.data.get(DOMAIN, {}).get("alarm_manager")
-                    if alarm_manager:
-                        await alarm_manager.reschedule_all()
-                    return self.wrap_response(
-                        {
-                            "success": True,
-                            "deleted_count": 1,
-                            "message": f"Deleted alarm with ID {alarm_id}",
-                        }
-                    )
-                return {"error": f"Alarm with ID {alarm_id} not found"}
+            # Through the alarm manager, so scheduled, snoozed and ringing
+            # copies of the alarm stop as well
+            alarm_manager = hass.data.get(DOMAIN, {}).get("alarm_manager")
+            if alarm_manager:
+                count = await alarm_manager.async_delete_alarms(ids)
+            else:
+                count = sum(storage.delete_alarm(i) for i in ids)
 
-            if name:
-                count = storage.delete_alarm_by_name(name)
-                if count > 0:
-                    return self.wrap_response(
-                        {
-                            "success": True,
-                            "deleted_count": count,
-                            "message": f"Deleted {count} alarm{'s' if count != 1 else ''} matching '{name}'",
-                        }
-                    )
-                return {"error": f"No alarms found matching '{name}'"}
-
-            return {
-                "error": "Please specify alarm_id, name, or delete_all to delete alarms"
-            }
+            if delete_all:
+                message = f"Deleted all {count} alarm{'s' if count != 1 else ''}"
+            elif alarm_id is not None:
+                message = f"Deleted alarm with ID {alarm_id}"
+            else:
+                message = f"Deleted {count} alarm{'s' if count != 1 else ''} matching '{name}'"
+            return self.wrap_response(
+                {"success": True, "deleted_count": count, "message": message}
+            )
 
         except Exception as e:
             _LOGGER.error("Error deleting alarm: %s", e)

@@ -113,6 +113,10 @@ class AlarmStorage:
             )
         return alarms
 
+    def get_alarm(self, alarm_id: int) -> dict[str, Any] | None:
+        """Get one alarm by ID, or None if it does not exist."""
+        return next((a for a in self.get_all_alarms() if a["id"] == alarm_id), None)
+
     def get_enabled_alarms(self) -> list[dict[str, Any]]:
         """Get only enabled alarms."""
         return [alarm for alarm in self.get_all_alarms() if alarm["enabled"]]

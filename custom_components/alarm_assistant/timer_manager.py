@@ -34,7 +34,7 @@ class TimerManager:
             # Activate LED ring briefly
             alarm_manager = self.hass.data.get(DOMAIN, {}).get("alarm_manager")
             if alarm_manager:
-                await alarm_manager._set_alarm_led()
+                await alarm_manager._led_acquire(f"timer_{timer_id}")
 
             # Play timer sound
             await self._play_timer_sound(timer_sound, media_player_override=timer_media_player)
@@ -53,7 +53,7 @@ class TimerManager:
                 from homeassistant.helpers.event import async_call_later
 
                 async def restore_led(now):
-                    await alarm_manager._restore_led_state()
+                    await alarm_manager._led_release(f"timer_{timer_id}")
 
                 async_call_later(self.hass, 30, restore_led)
 

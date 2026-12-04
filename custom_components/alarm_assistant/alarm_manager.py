@@ -35,6 +35,12 @@ class AlarmManager:
         self._scheduled_timers = {}
         self._auto_dismiss_timers = {}
         self._ringing_watchdogs = {}
+        self._snooze_timers = {}
+        # Who currently wants the LED ring in the alarm color (ringing alarms
+        # and finished timers). The previous LED state is saved when the first
+        # one starts and restored when the last one ends.
+        self._led_holders: set[str] = set()
+        self._saved_led: dict | None = None
         self._led_unavailable_warned = False
         self._running = False
 
@@ -68,6 +74,14 @@ class AlarmManager:
             timer_cancel()
         self._auto_dismiss_timers.clear()
 
+        # Cancel pending snoozes
+        for timer_cancel in self._snooze_timers.values():
+            timer_cancel()
+        self._snooze_timers.clear()
+
+        # Silence anything still ringing and give the LED ring back
+        await self.async_stop_all_ringing("unloaded")
+
         # Cancel all ringing watchdogs
         for task in self._ringing_watchdogs.values():
             task.cancel()
@@ -93,6 +107,9 @@ class AlarmManager:
                 async def _handle_trigger(now, alarm=alarm):
                     await self._trigger_alarm(alarm)
 
+                # Never keep two timers for the same alarm, or it rings twice
+                if old_cancel := self._scheduled_timers.pop(alarm_id, None):
+                    old_cancel()
                 timer_cancel = async_track_point_in_time(
                     self.hass, _handle_trigger, next_trigger
                 )
@@ -153,9 +170,28 @@ class AlarmManager:
                 alarm_time = tomorrow_time.replace(hour=hour, minute=minute, second=0, microsecond=0)
                 return alarm_time
 
-    async def _trigger_alarm(self, alarm: dict):
+    def _ringing(self) -> dict:
+        """Return the ringing alarms: alarm_id -> {"media_player", "name"}."""
+        return self.hass.data.setdefault(DOMAIN, {}).setdefault("ringing_alarms", {})
+
+    async def _trigger_alarm(self, alarm: dict, snoozed: bool = False):
         """Trigger an alarm (play sound, send notification, etc.)."""
         alarm_id = alarm["id"]
+        # Forget the timer that fired. A snooze leaves the regular schedule
+        # (the next ring of a repeating alarm) alone.
+        if snoozed:
+            self._snooze_timers.pop(alarm_id, None)
+        else:
+            self._scheduled_timers.pop(alarm_id, None)
+
+        # The alarm may have been deleted since it was scheduled
+        current = self.storage.get_alarm(alarm_id)
+        if current is None:
+            _LOGGER.info("Alarm %d was deleted, not ringing", alarm_id)
+            return
+        if not snoozed:
+            alarm = current
+
         alarm_name = alarm["name"]
         alarm_sound = alarm.get("sound")
         alarm_media_player = alarm.get("media_player")
@@ -167,14 +203,9 @@ class AlarmManager:
             config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
             effective_media_player = alarm_media_player or config_data.get(CONF_MEDIA_PLAYER)
 
-            # Track ringing alarm with its media player
-            if DOMAIN not in self.hass.data:
-                self.hass.data[DOMAIN] = {}
-            if "ringing_alarms" not in self.hass.data[DOMAIN]:
-                self.hass.data[DOMAIN]["ringing_alarms"] = {}
-
-            self.hass.data[DOMAIN]["ringing_alarms"][alarm_id] = {
+            self._ringing()[alarm_id] = {
                 "media_player": effective_media_player,
+                "name": alarm_name,
             }
 
             # Play alarm sound
@@ -182,7 +213,7 @@ class AlarmManager:
 
             # Activate LED ring. Done after the sound is started because some
             # voice satellites repaint their LED ring on volume/playback changes
-            await self._set_alarm_led()
+            await self._led_acquire(f"alarm_{alarm_id}")
 
             # Keep the sound ringing until the alarm is stopped, snoozed
             # or auto-dismissed (saying the wake word interrupts playback)
@@ -197,6 +228,10 @@ class AlarmManager:
             # Schedule auto-dismiss after configured duration
             await self._schedule_auto_dismiss(alarm_id)
 
+            # A snooze is a repeat of a ring that was already handled below
+            if snoozed:
+                return
+
             # If it's a one-time alarm, disable it
             if not alarm.get("repeat_days"):
                 self.storage.toggle_alarm(alarm_id, False)
@@ -207,6 +242,91 @@ class AlarmManager:
 
         except Exception as e:
             _LOGGER.error("Error triggering alarm %d: %s", alarm_id, e)
+
+    async def async_stop_ringing(self, alarm_id: int, reason: str) -> dict | None:
+        """Stop one ringing alarm. Returns its ringing info, or None."""
+        self.cancel_ringing_watchdog(alarm_id)
+        if cancel := self._auto_dismiss_timers.pop(alarm_id, None):
+            cancel()
+
+        info = self._ringing().pop(alarm_id, None)
+        if info is None:
+            return None
+
+        _LOGGER.info("Alarm %d stopped (%s)", alarm_id, reason)
+        config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
+        media_player = info.get("media_player") or config_data.get(CONF_MEDIA_PLAYER)
+        if media_player:
+            try:
+                await self.hass.services.async_call(
+                    "media_player",
+                    "media_stop",
+                    {"entity_id": media_player},
+                    blocking=False,
+                )
+            except Exception as e:
+                _LOGGER.warning("Could not stop media player %s: %s", media_player, e)
+
+        try:
+            await self.hass.services.async_call(
+                "persistent_notification",
+                "dismiss",
+                {"notification_id": f"alarm_{alarm_id}"},
+                blocking=False,
+            )
+        except Exception as e:
+            _LOGGER.warning("Could not dismiss notification: %s", e)
+
+        await self._led_release(f"alarm_{alarm_id}")
+        return info
+
+    async def async_stop_all_ringing(self, reason: str) -> list[int]:
+        """Stop every ringing alarm. Returns the stopped alarm IDs."""
+        stopped = []
+        for alarm_id in list(self._ringing()):
+            if await self.async_stop_ringing(alarm_id, reason) is not None:
+                stopped.append(alarm_id)
+        return stopped
+
+    async def async_snooze_ringing(self, minutes: int) -> list[int]:
+        """Silence the ringing alarms and ring them again after a while."""
+        from homeassistant.helpers.event import async_call_later
+
+        snoozed = []
+        for alarm_id in list(self._ringing()):
+            info = await self.async_stop_ringing(alarm_id, "snoozed")
+            alarm = self.storage.get_alarm(alarm_id)
+            if info is None or alarm is None:
+                continue
+            alarm = {
+                **alarm,
+                "name": info.get("name") or alarm["name"],
+                "media_player": alarm.get("media_player") or info.get("media_player"),
+            }
+
+            async def _ring_again(now, alarm=alarm):
+                await self._trigger_alarm(alarm, snoozed=True)
+
+            if old_cancel := self._snooze_timers.pop(alarm_id, None):
+                old_cancel()
+            self._snooze_timers[alarm_id] = async_call_later(
+                self.hass, minutes * 60, _ring_again
+            )
+            snoozed.append(alarm_id)
+        return snoozed
+
+    async def async_delete_alarms(self, alarm_ids: list[int]) -> int:
+        """Delete alarms and make sure none of them rings again."""
+        deleted = 0
+        for alarm_id in alarm_ids:
+            if self.storage.delete_alarm(alarm_id):
+                deleted += 1
+            if cancel := self._scheduled_timers.pop(alarm_id, None):
+                cancel()
+            if cancel := self._snooze_timers.pop(alarm_id, None):
+                cancel()
+            await self.async_stop_ringing(alarm_id, "deleted")
+        return deleted
 
     async def _play_alarm_sound(self, sound: str | None, media_player_override: str | None = None):
         """Play the alarm sound using a media player."""
@@ -330,44 +450,8 @@ class AlarmManager:
         async def auto_dismiss_callback(now):
             """Callback to automatically dismiss the alarm."""
             _LOGGER.info("Auto-dismissing alarm %d after %d minutes", alarm_id, auto_dismiss_minutes)
-
-            # Stop the ringing watchdog so it doesn't restart the sound
-            self.cancel_ringing_watchdog(alarm_id)
-
-            # Remove from ringing alarms and get per-alarm media player
-            ringing_alarms = self.hass.data.get(DOMAIN, {}).get("ringing_alarms", {})
-            alarm_data = ringing_alarms.pop(alarm_id, {})
-            media_player = alarm_data.get("media_player") or config_data.get(CONF_MEDIA_PLAYER)
-
-            # Stop media player
-            if media_player:
-                try:
-                    await self.hass.services.async_call(
-                        "media_player",
-                        "media_stop",
-                        {"entity_id": media_player},
-                        blocking=False,
-                    )
-                except Exception as e:
-                    _LOGGER.warning("Could not stop media player during auto-dismiss: %s", e)
-
-            # Dismiss notification
-            try:
-                await self.hass.services.async_call(
-                    "persistent_notification",
-                    "dismiss",
-                    {"notification_id": f"alarm_{alarm_id}"},
-                    blocking=False,
-                )
-            except Exception as e:
-                _LOGGER.warning("Could not dismiss notification during auto-dismiss: %s", e)
-
-            # Restore LED if no more ringing alarms
-            if not self.hass.data.get(DOMAIN, {}).get("ringing_alarms"):
-                await self._restore_led_state()
-
-            # Remove the timer from tracking
             self._auto_dismiss_timers.pop(alarm_id, None)
+            await self.async_stop_ringing(alarm_id, "auto_dismissed")
 
         # Schedule the auto-dismiss
         cancel_timer = async_call_later(
@@ -376,22 +460,51 @@ class AlarmManager:
         self._auto_dismiss_timers[alarm_id] = cancel_timer
         _LOGGER.info("Scheduled auto-dismiss for alarm %d in %d minutes", alarm_id, auto_dismiss_minutes)
 
-    async def _save_led_state(self):
+    async def _led_acquire(self, holder: str):
+        """Show the alarm color, saving the previous LED state first."""
+        if not self._led_holders:
+            self._save_led_state()
+        self._led_holders.add(holder)
+        await self._set_alarm_led()
+
+    async def _led_release(self, holder: str):
+        """Restore the LED ring once nothing needs the alarm color anymore."""
+        if holder not in self._led_holders:
+            return
+        self._led_holders.discard(holder)
+        if not self._led_holders:
+            await self._restore_led_state()
+
+    def _save_led_state(self):
         """Save the current LED ring state before changing it."""
         config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
         led_entity = config_data.get(CONF_LED_ENTITY)
+        self._saved_led = None
         if not led_entity:
             return
 
         state = self.hass.states.get(led_entity)
-        if state:
-            saved = {
+        if state is None or state.state == "unavailable":
+            return
+
+        rgb = state.attributes.get("rgb_color")
+        led_color = config_data.get(CONF_LED_COLOR, DEFAULT_LED_COLOR)
+        if (
+            state.state == "on"
+            and rgb is not None
+            and list(rgb) == list(led_color)
+            and state.attributes.get("brightness") == 255
+        ):
+            # Still showing the alarm color from an earlier ring that was not
+            # cleaned up. Saving that would keep the ring red forever.
+            self._saved_led = {"state": "off"}
+        else:
+            self._saved_led = {
                 "state": state.state,
                 "brightness": state.attributes.get("brightness"),
-                "rgb_color": state.attributes.get("rgb_color"),
+                "rgb_color": rgb,
             }
-            self.hass.data.setdefault(DOMAIN, {})["saved_led_state"] = saved
-            _LOGGER.debug("Saved LED state: %s", saved)
+        _LOGGER.debug("Saved LED state: %s", self._saved_led)
 
     async def _set_alarm_led(self):
         """Set the LED ring to the alarm color."""
@@ -411,10 +524,6 @@ class AlarmManager:
                 self._led_unavailable_warned = True
             return
         self._led_unavailable_warned = False
-
-        # Only save state if not already saved (first alarm to ring)
-        if "saved_led_state" not in self.hass.data.get(DOMAIN, {}):
-            await self._save_led_state()
 
         led_color = config_data.get(CONF_LED_COLOR, DEFAULT_LED_COLOR)
 
@@ -437,15 +546,16 @@ class AlarmManager:
         """Restore the LED ring to its previous state."""
         config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
         led_entity = config_data.get(CONF_LED_ENTITY)
+        saved, self._saved_led = self._saved_led, None
         if not led_entity:
             return
 
-        saved = self.hass.data.get(DOMAIN, {}).pop("saved_led_state", None)
-        if not saved:
-            return
+        # Without a saved state (the ring was unavailable when the alarm
+        # started) switch it off rather than leaving the alarm color on.
+        saved = saved or {"state": "off"}
 
         try:
-            if saved["state"] == "off":
+            if saved["state"] != "on":
                 await self.hass.services.async_call(
                     "light",
                     "turn_off",
