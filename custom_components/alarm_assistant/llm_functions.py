@@ -14,6 +14,7 @@ from .const import (
     CONF_ALARM_ENABLED,
     CONF_TIMER_ENABLED,
     DOMAIN,
+    TARGET_PROMPT,
     TIMER_PROMPT,
 )
 from .timer_tools import CancelTimerTool, ListTimersTool, SetTimerTool
@@ -48,6 +49,13 @@ class AlarmAPI(llm.API):
             parts.append(ALARM_PROMPT)
         if timer_enabled:
             parts.append(TIMER_PROMPT)
+        if parts:
+            what = {
+                (True, True): "Alarms and timers",
+                (True, False): "Alarms",
+                (False, True): "Timers",
+            }[(alarm_enabled, timer_enabled)]
+            parts.append(TARGET_PROMPT.format(what=what))
         return "\n".join(parts)
 
     def get_enabled_tools(self) -> list:

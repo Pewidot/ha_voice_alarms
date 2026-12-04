@@ -12,7 +12,7 @@
         "data_description": {
           "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
           "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
-          "media_player_entity": "Joue les alarmes et les minuteurs quand aucun autre haut-parleur n'est choisi."
+          "media_player_entity": "Utilisé quand l'alarme ou le minuteur n'a pas été créé sur un satellite avec son propre haut-parleur et qu'aucun haut-parleur n'a été nommé."
         },
         "sections": {
           "alarms": {
@@ -46,7 +46,7 @@
           },
           "led": {
             "name": "Anneau LED",
-            "description": "Allume un anneau LED, par exemple celui d'un Voice PE, pendant qu'une alarme sonne ou à la fin d'un minuteur.",
+            "description": "Allume un anneau LED pendant qu'une alarme sonne ou à la fin d'un minuteur. Un satellite vocal comme le Voice PE utilise son propre anneau quand il joue le son. L'anneau choisi ici sert pour tous les autres haut-parleurs.",
             "data": {
               "led_entity": "Anneau LED",
               "led_brightness": "Luminosité",
@@ -82,7 +82,7 @@
         "data_description": {
           "alarm_enabled": "Créer, lister, arrêter et reporter des alarmes à la voix.",
           "timer_enabled": "Minuteurs de cette intégration. Home Assistant a ses propres minuteurs vocaux ; laissez désactivé sauf si vous voulez les sons et la LED de cette intégration pour les minuteurs.",
-          "media_player_entity": "Joue les alarmes et les minuteurs quand aucun autre haut-parleur n'est choisi."
+          "media_player_entity": "Utilisé quand l'alarme ou le minuteur n'a pas été créé sur un satellite avec son propre haut-parleur et qu'aucun haut-parleur n'a été nommé."
         },
         "sections": {
           "alarms": {
@@ -116,7 +116,7 @@
           },
           "led": {
             "name": "Anneau LED",
-            "description": "Allume un anneau LED, par exemple celui d'un Voice PE, pendant qu'une alarme sonne ou à la fin d'un minuteur.",
+            "description": "Allume un anneau LED pendant qu'une alarme sonne ou à la fin d'un minuteur. Un satellite vocal comme le Voice PE utilise son propre anneau quand il joue le son. L'anneau choisi ici sert pour tous les autres haut-parleurs.",
             "data": {
               "led_entity": "Anneau LED",
               "led_brightness": "Luminosité",

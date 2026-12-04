@@ -12,7 +12,7 @@
         "data_description": {
           "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
           "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
-          "media_player_entity": "Spielt Wecker und Timer ab, wenn kein anderer Lautsprecher gewählt ist."
+          "media_player_entity": "Wird genutzt, wenn der Wecker oder Timer nicht an einem Satelliten mit eigenem Lautsprecher gestellt und kein Lautsprecher genannt wurde."
         },
         "sections": {
           "alarms": {
@@ -46,7 +46,7 @@
           },
           "led": {
             "name": "LED-Ring",
-            "description": "Lässt einen LED-Ring, zum Beispiel am Voice PE, leuchten, solange ein Wecker klingelt oder nachdem ein Timer abgelaufen ist.",
+            "description": "Lässt einen LED-Ring leuchten, solange ein Wecker klingelt oder nachdem ein Timer abgelaufen ist. Ein Sprachsatellit wie der Voice PE nutzt seinen eigenen Ring, wenn er den Ton abspielt. Der hier gewählte Ring gilt für alle anderen Lautsprecher.",
             "data": {
               "led_entity": "LED-Ring",
               "led_brightness": "Helligkeit",
@@ -82,7 +82,7 @@
         "data_description": {
           "alarm_enabled": "Wecker per Sprache stellen, abfragen, stoppen und schlummern.",
           "timer_enabled": "Timer dieser Integration. Home Assistant hat eigene Sprach-Timer. Schalte das nur ein, wenn Timer die Töne und die LED dieser Integration nutzen sollen.",
-          "media_player_entity": "Spielt Wecker und Timer ab, wenn kein anderer Lautsprecher gewählt ist."
+          "media_player_entity": "Wird genutzt, wenn der Wecker oder Timer nicht an einem Satelliten mit eigenem Lautsprecher gestellt und kein Lautsprecher genannt wurde."
         },
         "sections": {
           "alarms": {
@@ -116,7 +116,7 @@
           },
           "led": {
             "name": "LED-Ring",
-            "description": "Lässt einen LED-Ring, zum Beispiel am Voice PE, leuchten, solange ein Wecker klingelt oder nachdem ein Timer abgelaufen ist.",
+            "description": "Lässt einen LED-Ring leuchten, solange ein Wecker klingelt oder nachdem ein Timer abgelaufen ist. Ein Sprachsatellit wie der Voice PE nutzt seinen eigenen Ring, wenn er den Ton abspielt. Der hier gewählte Ring gilt für alle anderen Lautsprecher.",
             "data": {
               "led_entity": "LED-Ring",
               "led_brightness": "Helligkeit",

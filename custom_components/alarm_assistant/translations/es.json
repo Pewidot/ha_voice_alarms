@@ -12,7 +12,7 @@
         "data_description": {
           "alarm_enabled": "Crea, consulta, detén y pospón alarmas por voz.",
           "timer_enabled": "Temporizadores de esta integración. Home Assistant tiene sus propios temporizadores por voz, así que déjalo desactivado salvo que quieras los sonidos y el LED de esta integración para los temporizadores.",
-          "media_player_entity": "Reproduce alarmas y temporizadores cuando no se elige otro altavoz."
+          "media_player_entity": "Se usa cuando la alarma o el temporizador no se creó en un satélite con altavoz propio y no se nombró ningún altavoz."
         },
         "sections": {
           "alarms": {
@@ -46,7 +46,7 @@
           },
           "led": {
             "name": "Anillo LED",
-            "description": "Ilumina un anillo LED, por ejemplo el de un Voice PE, mientras suena una alarma o al terminar un temporizador.",
+            "description": "Ilumina un anillo LED mientras suena una alarma o al terminar un temporizador. Un satélite de voz como el Voice PE usa su propio anillo cuando reproduce el sonido. El anillo elegido aquí se usa para los demás altavoces.",
             "data": {
               "led_entity": "Anillo LED",
               "led_brightness": "Brillo",
@@ -82,7 +82,7 @@
         "data_description": {
           "alarm_enabled": "Crea, consulta, detén y pospón alarmas por voz.",
           "timer_enabled": "Temporizadores de esta integración. Home Assistant tiene sus propios temporizadores por voz, así que déjalo desactivado salvo que quieras los sonidos y el LED de esta integración para los temporizadores.",
-          "media_player_entity": "Reproduce alarmas y temporizadores cuando no se elige otro altavoz."
+          "media_player_entity": "Se usa cuando la alarma o el temporizador no se creó en un satélite con altavoz propio y no se nombró ningún altavoz."
         },
         "sections": {
           "alarms": {
@@ -116,7 +116,7 @@
           },
           "led": {
             "name": "Anillo LED",
-            "description": "Ilumina un anillo LED, por ejemplo el de un Voice PE, mientras suena una alarma o al terminar un temporizador.",
+            "description": "Ilumina un anillo LED mientras suena una alarma o al terminar un temporizador. Un satélite de voz como el Voice PE usa su propio anillo cuando reproduce el sonido. El anillo elegido aquí se usa para los demás altavoces.",
             "data": {
               "led_entity": "Anillo LED",
               "led_brightness": "Brillo",

@@ -12,7 +12,7 @@
         "data_description": {
           "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
           "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
-          "media_player_entity": "Riproduce sveglie e timer quando non è scelto un altro altoparlante."
+          "media_player_entity": "Usato quando la sveglia o il timer non è stato impostato su un satellite con altoparlante proprio e non è stato indicato nessun altoparlante."
         },
         "sections": {
           "alarms": {
@@ -46,7 +46,7 @@
           },
           "led": {
             "name": "Anello LED",
-            "description": "Accende un anello LED, ad esempio quello di un Voice PE, mentre suona una sveglia o alla fine di un timer.",
+            "description": "Accende un anello LED mentre suona una sveglia o alla fine di un timer. Un satellite vocale come il Voice PE usa il proprio anello quando riproduce il suono. L'anello scelto qui vale per tutti gli altri altoparlanti.",
             "data": {
               "led_entity": "Anello LED",
               "led_brightness": "Luminosità",
@@ -82,7 +82,7 @@
         "data_description": {
           "alarm_enabled": "Imposta, elenca, ferma e posticipa le sveglie a voce.",
           "timer_enabled": "Timer di questa integrazione. Home Assistant ha già i suoi timer vocali, quindi lascia disattivato a meno che tu non voglia i suoni e il LED di questa integrazione per i timer.",
-          "media_player_entity": "Riproduce sveglie e timer quando non è scelto un altro altoparlante."
+          "media_player_entity": "Usato quando la sveglia o il timer non è stato impostato su un satellite con altoparlante proprio e non è stato indicato nessun altoparlante."
         },
         "sections": {
           "alarms": {
@@ -116,7 +116,7 @@
           },
           "led": {
             "name": "Anello LED",
-            "description": "Accende un anello LED, ad esempio quello di un Voice PE, mentre suona una sveglia o alla fine di un timer.",
+            "description": "Accende un anello LED mentre suona una sveglia o alla fine di un timer. Un satellite vocale come il Voice PE usa il proprio anello quando riproduce il suono. L'anello scelto qui vale per tutti gli altri altoparlanti.",
             "data": {
               "led_entity": "Anello LED",
               "led_brightness": "Luminosità",

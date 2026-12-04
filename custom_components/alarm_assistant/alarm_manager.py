@@ -174,8 +174,8 @@ class AlarmManager:
         # (the next ring of a repeating alarm) alone.
         if snoozed:
             self._snooze_timers.pop(alarm_id, None)
-        else:
-            self._scheduled_timers.pop(alarm_id, None)
+        elif cancel := self._scheduled_timers.pop(alarm_id, None):
+            cancel()  # no-op when it fired, stops a pending one otherwise
 
         # The alarm may have been deleted since it was scheduled
         current = self.storage.get_alarm(alarm_id)

@@ -27,6 +27,7 @@ from .const import (
     LED_PULSE_INTERVAL,
     LED_PULSE_LOW,
 )
+from .devices import satellite_light
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,6 +72,9 @@ class LedController:
         config = self._config()
         if not config.get(CONF_ALARM_LED if kind == KIND_ALARM else CONF_TIMER_LED, True):
             return None
+        # A voice satellite lights its own ring when it plays the sound
+        if light := satellite_light(self.hass, media_player):
+            return light
         return config.get(CONF_LED_ENTITY) or None
 
     def _style(self, kind: str) -> _Style:

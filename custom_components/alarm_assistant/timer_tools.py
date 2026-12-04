@@ -8,6 +8,7 @@ from homeassistant.helpers import llm
 from homeassistant.util.json import JsonObjectType
 
 from .const import DOMAIN
+from .devices import resolve_target
 from .timer_storage import TimerStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,7 +44,7 @@ class SetTimerTool(llm.Tool):
             ): str,
             vol.Optional(
                 "media_player",
-                description="Optional media_player entity ID to play the timer sound on. If not specified, the default configured media player will be used. Example: 'media_player.kitchen_speaker'",
+                description="Only set this when the user names a speaker. Leave it out and the timer rings on the device the user is talking to (or the default speaker). Example: 'media_player.kitchen_speaker'",
             ): str,
         }
     )
@@ -88,6 +89,13 @@ class SetTimerTool(llm.Tool):
 
         if total_seconds > 86400:  # 24 hours
             return {"error": "Timer duration cannot exceed 24 hours"}
+
+        # Ring on the speaker the user named, or on the device they talk to
+        media_player, error_msg = resolve_target(
+            hass, media_player, llm_context.device_id
+        )
+        if error_msg:
+            return {"error": error_msg}
 
         _LOGGER.info("Setting timer: %s for %d seconds", name, total_seconds)
 

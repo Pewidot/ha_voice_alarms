@@ -12,7 +12,7 @@
         "data_description": {
           "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
           "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
-          "media_player_entity": "Plays alarms and timers when no other speaker is chosen."
+          "media_player_entity": "Used when the alarm or timer was not set on a satellite with its own speaker and no speaker was named."
         },
         "sections": {
           "alarms": {
@@ -46,7 +46,7 @@
           },
           "led": {
             "name": "LED ring",
-            "description": "Light up an LED ring, for example on a Voice PE, while an alarm rings or after a timer ends.",
+            "description": "Light up an LED ring while an alarm rings or after a timer ends. A voice satellite like the Voice PE uses its own ring when it plays the sound. The ring chosen here is used for all other speakers.",
             "data": {
               "led_entity": "LED ring",
               "led_brightness": "Brightness",
@@ -82,7 +82,7 @@
         "data_description": {
           "alarm_enabled": "Set, list, stop and snooze alarms by voice.",
           "timer_enabled": "Timers from this integration. Home Assistant has its own voice timers, so leave this off unless you want this integration's sounds and LED for timers.",
-          "media_player_entity": "Plays alarms and timers when no other speaker is chosen."
+          "media_player_entity": "Used when the alarm or timer was not set on a satellite with its own speaker and no speaker was named."
         },
         "sections": {
           "alarms": {
@@ -116,7 +116,7 @@
           },
           "led": {
             "name": "LED ring",
-            "description": "Light up an LED ring, for example on a Voice PE, while an alarm rings or after a timer ends.",
+            "description": "Light up an LED ring while an alarm rings or after a timer ends. A voice satellite like the Voice PE uses its own ring when it plays the sound. The ring chosen here is used for all other speakers.",
             "data": {
               "led_entity": "LED ring",
               "led_brightness": "Brightness",

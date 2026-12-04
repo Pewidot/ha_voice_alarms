@@ -26,6 +26,11 @@ You also have access to timer tools:
 - When a user asks to stop a timer, use the cancel_timer tool
 """.strip()
 
+TARGET_PROMPT = (
+    "{what} ring on the device the user is talking to. Only set the "
+    "media_player argument when the user names another speaker."
+)
+
 # Configuration constants
 CONF_ALARM_ENABLED = "alarm_enabled"
 CONF_ALARM_SOUND = "alarm_sound"

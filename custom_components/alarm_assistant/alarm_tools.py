@@ -10,6 +10,7 @@ from homeassistant.util.json import JsonObjectType
 
 from .alarm_storage import AlarmStorage
 from .const import DOMAIN
+from .devices import resolve_target
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -44,7 +45,7 @@ class SetAlarmTool(llm.Tool):
             ): str,
             vol.Optional(
                 "media_player",
-                description="Optional media_player entity ID to play the alarm sound on. If not specified, the default configured media player will be used. Example: 'media_player.bedroom_speaker'",
+                description="Only set this when the user names a speaker. Leave it out and the alarm rings on the device the user is talking to (or the default speaker). Example: 'media_player.bedroom_speaker'",
             ): str,
         }
     )
@@ -96,6 +97,13 @@ class SetAlarmTool(llm.Tool):
         # Validate repeat days
         is_valid, error_msg = self._validate_repeat_days(repeat_days)
         if not is_valid:
+            return {"error": error_msg}
+
+        # Ring on the speaker the user named, or on the device they talk to
+        media_player, error_msg = resolve_target(
+            hass, media_player, llm_context.device_id
+        )
+        if error_msg:
             return {"error": error_msg}
 
         try:
