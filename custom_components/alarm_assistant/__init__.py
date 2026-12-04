@@ -8,6 +8,7 @@ from pathlib import Path
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
@@ -15,11 +16,13 @@ from .alarm_manager import AlarmManager
 from .const import ADDON_NAME, SOUNDS_URL_PATH
 from .led import LedController
 from .llm_functions import cleanup_llm_functions, setup_llm_functions
+from .services import async_setup_services
 from .timer_manager import TimerManager
 
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -37,6 +40,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 )
             ]
         )
+
+    async_setup_services(hass)
     return True
 
 
@@ -60,6 +65,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Start the alarm manager
     await alarm_manager.start()
 
+    # Sensors for the next alarm and timer, and whether an alarm rings
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
     # Register update listener for options changes
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
@@ -70,6 +78,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     _LOGGER.info(f"Unloading {ADDON_NAME} for entry: %s", entry.entry_id)
+
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
 
     # Stop the alarm manager
     alarm_manager = hass.data[DOMAIN].get("alarm_manager")

@@ -106,19 +106,22 @@ class SetAlarmTool(AlarmAssistantTool):
         if error_msg:
             return {"error": error_msg}
 
+        alarm_manager = hass.data.get(DOMAIN, {}).get("alarm_manager")
+        if alarm_manager is None:
+            return {"error": "The Voice Alarm Assistant integration is not loaded"}
+
         try:
-            storage = AlarmStorage()
-            alarm_id = storage.add_alarm(
-                name=name, time=time_str, repeat_days=repeat_days, sound=sound,
+            alarm = await alarm_manager.async_add_alarm(
+                name=name,
+                time=time_str,
+                repeat_days=repeat_days,
+                sound=sound,
                 media_player=media_player,
             )
 
-            # Schedule the alarm
-            await self._schedule_alarm(hass, alarm_id, time_str, repeat_days)
-
             response = {
                 "success": True,
-                "alarm_id": alarm_id,
+                "alarm_id": alarm["id"],
                 "message": f"Alarm '{name}' set for {time_str}",
             }
 
@@ -130,28 +133,6 @@ class SetAlarmTool(AlarmAssistantTool):
         except Exception as e:
             _LOGGER.error("Error setting alarm: %s", e)
             return {"error": f"Failed to set alarm: {e!s}"}
-
-    async def _schedule_alarm(
-        self,
-        hass: HomeAssistant,
-        alarm_id: int,
-        time_str: str,
-        repeat_days: list[str] | None,
-    ):
-        """Schedule the alarm in Home Assistant."""
-        # Get the alarm manager and schedule the alarm
-        alarm_manager = hass.data.get(DOMAIN, {}).get("alarm_manager")
-        if alarm_manager:
-            # Get the full alarm details from storage
-            storage = AlarmStorage()
-            alarms = storage.get_all_alarms()
-            alarm = next((a for a in alarms if a["id"] == alarm_id), None)
-
-            if alarm:
-                await alarm_manager._schedule_alarm(alarm)
-                _LOGGER.info("Alarm %d scheduled through AlarmManager", alarm_id)
-        else:
-            _LOGGER.warning("AlarmManager not found, alarm %d not scheduled", alarm_id)
 
 
 class ListAlarmsTool(AlarmAssistantTool):

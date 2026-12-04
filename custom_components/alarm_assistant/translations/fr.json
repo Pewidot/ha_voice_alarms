@@ -154,6 +154,130 @@
         "blink": "Clignotant",
         "pulse": "Pulsation"
       }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Lundi",
+        "tue": "Mardi",
+        "wed": "Mercredi",
+        "thu": "Jeudi",
+        "fri": "Vendredi",
+        "sat": "Samedi",
+        "sun": "Dimanche"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_alarm": {
+        "name": "Prochaine alarme",
+        "state_attributes": {
+          "alarms": {
+            "name": "Alarmes"
+          },
+          "alarm_id": {
+            "name": "ID de l'alarme"
+          },
+          "alarm_name": {
+            "name": "Nom de l'alarme"
+          }
+        }
+      },
+      "next_timer": {
+        "name": "Prochain minuteur",
+        "state_attributes": {
+          "timers": {
+            "name": "Minuteurs"
+          },
+          "timer_id": {
+            "name": "ID du minuteur"
+          },
+          "timer_name": {
+            "name": "Nom du minuteur"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "ringing": {
+        "name": "Alarme en cours",
+        "state_attributes": {
+          "alarms": {
+            "name": "Alarmes"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "set_alarm": {
+      "name": "Créer une alarme",
+      "description": "Crée une nouvelle alarme.",
+      "fields": {
+        "time": {
+          "name": "Heure",
+          "description": "Quand l'alarme sonne."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom de l'alarme."
+        },
+        "repeat_days": {
+          "name": "Répéter le",
+          "description": "Jours où l'alarme se répète. Laissez vide pour une alarme unique."
+        },
+        "sound": {
+          "name": "Son",
+          "description": "Laissez vide pour le son des paramètres."
+        },
+        "media_player": {
+          "name": "Haut-parleur",
+          "description": "Laissez vide pour le haut-parleur par défaut."
+        }
+      }
+    },
+    "delete_alarm": {
+      "name": "Supprimer une alarme",
+      "description": "Supprime des alarmes par ID ou par nom, ou toutes. Une alarme qui sonne s'arrête.",
+      "fields": {
+        "alarm_id": {
+          "name": "ID de l'alarme",
+          "description": "ID tiré des attributs du capteur Prochaine alarme."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Supprime chaque alarme dont le nom contient ce texte."
+        },
+        "all": {
+          "name": "Toutes les alarmes",
+          "description": "Supprime toutes les alarmes."
+        }
+      }
+    },
+    "stop_alarm": {
+      "name": "Arrêter l'alarme",
+      "description": "Arrête toutes les alarmes qui sonnent."
+    },
+    "snooze_alarm": {
+      "name": "Reporter l'alarme",
+      "description": "Arrête les alarmes qui sonnent et les fait sonner à nouveau plus tard.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "Laissez vide pour la durée du rappel des paramètres."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Voice Alarm Assistant n'est pas chargé."
+    },
+    "alarm_not_found": {
+      "message": "Aucune alarme ne correspond à « {query} »."
+    },
+    "delete_what": {
+      "message": "Choisissez un ID d'alarme, un nom ou toutes les alarmes."
     }
   }
 }

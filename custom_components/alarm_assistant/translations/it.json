@@ -154,6 +154,130 @@
         "blink": "Lampeggiante",
         "pulse": "Pulsante"
       }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Lunedì",
+        "tue": "Martedì",
+        "wed": "Mercoledì",
+        "thu": "Giovedì",
+        "fri": "Venerdì",
+        "sat": "Sabato",
+        "sun": "Domenica"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_alarm": {
+        "name": "Prossima sveglia",
+        "state_attributes": {
+          "alarms": {
+            "name": "Sveglie"
+          },
+          "alarm_id": {
+            "name": "ID sveglia"
+          },
+          "alarm_name": {
+            "name": "Nome sveglia"
+          }
+        }
+      },
+      "next_timer": {
+        "name": "Prossimo timer",
+        "state_attributes": {
+          "timers": {
+            "name": "Timer"
+          },
+          "timer_id": {
+            "name": "ID timer"
+          },
+          "timer_name": {
+            "name": "Nome timer"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "ringing": {
+        "name": "Sveglia che suona",
+        "state_attributes": {
+          "alarms": {
+            "name": "Sveglie"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "set_alarm": {
+      "name": "Imposta sveglia",
+      "description": "Imposta una nuova sveglia.",
+      "fields": {
+        "time": {
+          "name": "Ora",
+          "description": "Quando suona la sveglia."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome della sveglia."
+        },
+        "repeat_days": {
+          "name": "Ripeti il",
+          "description": "Giorni in cui la sveglia si ripete. Lascia vuoto per una sveglia singola."
+        },
+        "sound": {
+          "name": "Suono",
+          "description": "Lascia vuoto per il suono delle impostazioni."
+        },
+        "media_player": {
+          "name": "Altoparlante",
+          "description": "Lascia vuoto per l'altoparlante predefinito."
+        }
+      }
+    },
+    "delete_alarm": {
+      "name": "Elimina sveglia",
+      "description": "Elimina sveglie per ID o nome, oppure tutte. Una sveglia che suona si ferma.",
+      "fields": {
+        "alarm_id": {
+          "name": "ID sveglia",
+          "description": "ID dagli attributi del sensore Prossima sveglia."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Elimina ogni sveglia il cui nome contiene questo testo."
+        },
+        "all": {
+          "name": "Tutte le sveglie",
+          "description": "Elimina tutte le sveglie."
+        }
+      }
+    },
+    "stop_alarm": {
+      "name": "Ferma sveglia",
+      "description": "Ferma tutte le sveglie che suonano."
+    },
+    "snooze_alarm": {
+      "name": "Posticipa sveglia",
+      "description": "Ferma le sveglie che suonano e le fa suonare di nuovo più tardi.",
+      "fields": {
+        "minutes": {
+          "name": "Minuti",
+          "description": "Lascia vuoto per la durata del posticipo delle impostazioni."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Voice Alarm Assistant non è caricato."
+    },
+    "alarm_not_found": {
+      "message": "Nessuna sveglia corrisponde a «{query}»."
+    },
+    "delete_what": {
+      "message": "Scegli un ID sveglia, un nome o tutte le sveglie."
     }
   }
 }

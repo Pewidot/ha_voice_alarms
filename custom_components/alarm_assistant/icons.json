@@ -1,0 +1,34 @@
+{
+  "entity": {
+    "sensor": {
+      "next_alarm": {
+        "default": "mdi:alarm"
+      },
+      "next_timer": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "binary_sensor": {
+      "ringing": {
+        "default": "mdi:alarm-off",
+        "state": {
+          "on": "mdi:alarm-bell"
+        }
+      }
+    }
+  },
+  "services": {
+    "set_alarm": {
+      "service": "mdi:alarm-plus"
+    },
+    "delete_alarm": {
+      "service": "mdi:alarm-off"
+    },
+    "stop_alarm": {
+      "service": "mdi:stop-circle-outline"
+    },
+    "snooze_alarm": {
+      "service": "mdi:alarm-snooze"
+    }
+  }
+}

@@ -79,6 +79,13 @@ DEFAULT_SNOOZE_DURATION = 9  # minutes
 CONF_AUTO_DISMISS_DURATION = "auto_dismiss_duration"
 DEFAULT_AUTO_DISMISS_DURATION = 10  # minutes
 
+# Entities and events
+SIGNAL_UPDATE = f"{DOMAIN}_update"
+EVENT_ALARM_RINGING = f"{DOMAIN}_alarm_ringing"
+EVENT_ALARM_STOPPED = f"{DOMAIN}_alarm_stopped"
+EVENT_TIMER_FINISHED = f"{DOMAIN}_timer_finished"
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
 # Ringing watchdog settings
 RINGING_CHECK_INTERVAL = 2  # seconds between media player state checks
 RINGING_RESTART_GRACE = 5  # seconds to wait before restarting interrupted playback

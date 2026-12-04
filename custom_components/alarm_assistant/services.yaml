@@ -1,0 +1,65 @@
+set_alarm:
+  fields:
+    time:
+      required: true
+      example: "07:30:00"
+      selector:
+        time:
+    name:
+      example: "Wake up"
+      selector:
+        text:
+    repeat_days:
+      selector:
+        select:
+          multiple: true
+          translation_key: weekday
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    sound:
+      selector:
+        select:
+          translation_key: sound
+          options:
+            - default
+            - gentle
+            - beep
+            - chime
+            - bell
+            - custom
+    media_player:
+      selector:
+        entity:
+          domain: media_player
+delete_alarm:
+  fields:
+    alarm_id:
+      selector:
+        number:
+          min: 1
+          max: 1000000
+          mode: box
+    name:
+      example: "Wake up"
+      selector:
+        text:
+    all:
+      default: false
+      selector:
+        boolean:
+stop_alarm:
+snooze_alarm:
+  fields:
+    minutes:
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+          mode: box

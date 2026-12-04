@@ -2,6 +2,7 @@
 import logging
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
 from .const import (
@@ -9,6 +10,8 @@ from .const import (
     CONF_TIMER_LED_DURATION,
     DEFAULT_TIMER_LED_DURATION,
     DOMAIN,
+    EVENT_TIMER_FINISHED,
+    SIGNAL_UPDATE,
 )
 from .led import KIND_TIMER, LedController
 from .sound import async_play_sound
@@ -26,13 +29,65 @@ class TimerManager:
         self.led = led
         self.storage = TimerStorage()
         self._led_off_timers = {}
+        self._scheduled = {}
 
     async def stop(self):
-        """Cancel pending LED resets and give the LED ring back."""
+        """Cancel running timers and pending LED resets, give the LED ring back."""
+        for cancel in self._scheduled.values():
+            cancel()
+        self._scheduled.clear()
+        # Timers only live in memory. Without their callbacks they would
+        # show as running forever, so end them.
+        self.storage.cancel_all_timers()
         for cancel in self._led_off_timers.values():
             cancel()
         self._led_off_timers.clear()
         await self.led.async_release_all()
+
+    def _notify(self) -> None:
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def timers(self) -> list[dict]:
+        """Return the running timers, the one that ends first comes first."""
+        return sorted(self.storage.get_all_timers(), key=lambda t: t["end_time"])
+
+    async def async_start_timer(
+        self,
+        name: str,
+        duration_seconds: int,
+        sound: str | None = None,
+        media_player: str | None = None,
+    ) -> dict:
+        """Store and start a timer."""
+        timer_id, _ = self.storage.add_timer(
+            name=name,
+            duration_seconds=duration_seconds,
+            sound=sound,
+            media_player=media_player,
+        )
+
+        async def _finished(now, timer_id=timer_id):
+            self._scheduled.pop(timer_id, None)
+            await self.trigger_timer(timer_id)
+
+        self._scheduled[timer_id] = async_call_later(
+            self.hass, duration_seconds, _finished
+        )
+        self._notify()
+        return self.storage.get_timer(timer_id)
+
+    async def async_cancel_timers(self, timer_ids: list[int]) -> int:
+        """Cancel timers. Returns how many were running."""
+        count = 0
+        for timer_id in timer_ids:
+            timer = self.storage.get_timer(timer_id)
+            if timer and timer["active"]:
+                self.storage.cancel_timer(timer_id)
+                count += 1
+            if cancel := self._scheduled.pop(timer_id, None):
+                cancel()
+        self._notify()
+        return count
 
     async def trigger_timer(self, timer_id: int):
         """Trigger a timer (play sound, send notification, etc.)."""
@@ -78,8 +133,14 @@ class TimerManager:
             # Cleanup old timers
             self.storage.cleanup_completed()
 
+            self.hass.bus.async_fire(
+                EVENT_TIMER_FINISHED,
+                {"timer_id": timer_id, "name": timer_name, "media_player": media_player},
+            )
+
         except Exception as e:
             _LOGGER.error("Error triggering timer %d: %s", timer_id, e)
+        self._notify()
 
     async def _play_timer_sound(self, sound: str | None, media_player_override: str | None = None):
         """Play the timer sound using a media player."""

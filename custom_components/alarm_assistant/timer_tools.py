@@ -99,22 +99,23 @@ class SetTimerTool(AlarmAssistantTool):
 
         _LOGGER.info("Setting timer: %s for %d seconds", name, total_seconds)
 
+        timer_manager = hass.data.get(DOMAIN, {}).get("timer_manager")
+        if timer_manager is None:
+            return {"error": "The Voice Alarm Assistant integration is not loaded"}
+
         try:
-            storage = TimerStorage()
-            timer_id, end_time = storage.add_timer(
-                name=name, duration_seconds=total_seconds, sound=sound,
+            timer = await timer_manager.async_start_timer(
+                name=name,
+                duration_seconds=total_seconds,
+                sound=sound,
                 media_player=media_player,
             )
-
-            # Schedule the timer
-            await self._schedule_timer(hass, timer_id, total_seconds)
-
             duration_str = self._format_duration(total_seconds)
             response = {
                 "success": True,
-                "timer_id": timer_id,
+                "timer_id": timer["id"],
                 "duration_seconds": total_seconds,
-                "end_time": end_time.strftime("%H:%M:%S"),
+                "end_time": timer["end_time"].strftime("%H:%M:%S"),
                 "message": f"Timer '{name}' set for {duration_str}",
             }
 
@@ -123,28 +124,6 @@ class SetTimerTool(AlarmAssistantTool):
         except Exception as e:
             _LOGGER.error("Error setting timer: %s", e)
             return {"error": f"Failed to set timer: {e!s}"}
-
-    async def _schedule_timer(
-        self, hass: HomeAssistant, timer_id: int, duration_seconds: int
-    ):
-        """Schedule the timer in Home Assistant."""
-        from homeassistant.helpers.event import async_call_later
-
-        # Store timer scheduling info in hass.data
-        if DOMAIN not in hass.data:
-            hass.data[DOMAIN] = {}
-        if "scheduled_timers" not in hass.data[DOMAIN]:
-            hass.data[DOMAIN]["scheduled_timers"] = {}
-
-        # Schedule timer to trigger after duration
-        async def timer_callback(now):
-            """Handle timer completion."""
-            timer_manager = hass.data[DOMAIN].get("timer_manager")
-            if timer_manager:
-                await timer_manager.trigger_timer(timer_id)
-
-        cancel_func = async_call_later(hass, duration_seconds, timer_callback)
-        hass.data[DOMAIN]["scheduled_timers"][timer_id] = cancel_func
 
 
 class ListTimersTool(AlarmAssistantTool):
@@ -277,61 +256,37 @@ class CancelTimerTool(AlarmAssistantTool):
             cancel_all,
         )
 
+        timer_manager = hass.data.get(DOMAIN, {}).get("timer_manager")
+        if timer_manager is None:
+            return {"error": "The Voice Alarm Assistant integration is not loaded"}
+
         try:
-            storage = TimerStorage()
-
+            timers = timer_manager.timers()
             if cancel_all:
-                count = storage.cancel_all_timers()
-                # Cancel scheduled callbacks
-                if DOMAIN in hass.data and "scheduled_timers" in hass.data[DOMAIN]:
-                    for cancel_func in hass.data[DOMAIN]["scheduled_timers"].values():
-                        cancel_func()
-                    hass.data[DOMAIN]["scheduled_timers"].clear()
-                return self.wrap_response(
-                    {
-                        "success": True,
-                        "cancelled_count": count,
-                        "message": f"Cancelled all {count} timer{'s' if count != 1 else ''}",
-                    }
-                )
+                ids = [t["id"] for t in timers]
+            elif timer_id is not None:
+                ids = [t["id"] for t in timers if t["id"] == timer_id]
+                if not ids:
+                    return {"error": f"Timer with ID {timer_id} not found"}
+            elif name:
+                ids = [t["id"] for t in timers if name.lower() in t["name"].lower()]
+                if not ids:
+                    return {"error": f"No timers found matching '{name}'"}
+            else:
+                return {
+                    "error": "Please specify timer_id, name, or cancel_all to cancel timers"
+                }
 
-            if timer_id is not None:
-                success = storage.cancel_timer(timer_id)
-                if success:
-                    # Cancel scheduled callback
-                    if (
-                        DOMAIN in hass.data
-                        and "scheduled_timers" in hass.data[DOMAIN]
-                    ):
-                        cancel_func = hass.data[DOMAIN]["scheduled_timers"].pop(
-                            timer_id, None
-                        )
-                        if cancel_func:
-                            cancel_func()
-                    return self.wrap_response(
-                        {
-                            "success": True,
-                            "cancelled_count": 1,
-                            "message": f"Cancelled timer with ID {timer_id}",
-                        }
-                    )
-                return {"error": f"Timer with ID {timer_id} not found"}
-
-            if name:
-                count = storage.cancel_timer_by_name(name)
-                if count > 0:
-                    return self.wrap_response(
-                        {
-                            "success": True,
-                            "cancelled_count": count,
-                            "message": f"Cancelled {count} timer{'s' if count != 1 else ''} matching '{name}'",
-                        }
-                    )
-                return {"error": f"No timers found matching '{name}'"}
-
-            return {
-                "error": "Please specify timer_id, name, or cancel_all to cancel timers"
-            }
+            count = await timer_manager.async_cancel_timers(ids)
+            if cancel_all:
+                message = f"Cancelled all {count} timer{'s' if count != 1 else ''}"
+            elif timer_id is not None:
+                message = f"Cancelled timer with ID {timer_id}"
+            else:
+                message = f"Cancelled {count} timer{'s' if count != 1 else ''} matching '{name}'"
+            return self.wrap_response(
+                {"success": True, "cancelled_count": count, "message": message}
+            )
 
         except Exception as e:
             _LOGGER.error("Error cancelling timer: %s", e)

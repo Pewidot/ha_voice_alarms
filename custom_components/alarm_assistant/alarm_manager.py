@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_point_in_time
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_call_later, async_track_point_in_time
 from homeassistant.util import dt as dt_util
 
 from .alarm_storage import AlarmStorage
@@ -14,8 +15,11 @@ from .const import (
     CONF_MEDIA_PLAYER,
     DEFAULT_AUTO_DISMISS_DURATION,
     DOMAIN,
+    EVENT_ALARM_RINGING,
+    EVENT_ALARM_STOPPED,
     RINGING_CHECK_INTERVAL,
     RINGING_RESTART_GRACE,
+    SIGNAL_UPDATE,
 )
 from .led import KIND_ALARM, LedController
 from .sound import async_play_sound
@@ -35,6 +39,7 @@ class AlarmManager:
         self._auto_dismiss_timers = {}
         self._ringing_watchdogs = {}
         self._snooze_timers = {}
+        self._snoozed_until: dict[int, datetime] = {}
         self._running = False
 
     async def start(self):
@@ -49,8 +54,64 @@ class AlarmManager:
         alarms = self.storage.get_enabled_alarms()
         for alarm in alarms:
             await self._schedule_alarm(alarm)
+        self._notify()
 
         _LOGGER.info("Alarm manager started with %d active alarms", len(alarms))
+
+    def _notify(self) -> None:
+        """Tell the entities that alarms changed."""
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def alarms(self) -> list[dict]:
+        """Return all stored alarms."""
+        return self.storage.get_all_alarms()
+
+    def ringing_alarms(self) -> dict:
+        """Return the ringing alarms: alarm_id -> {"media_player", "name"}."""
+        return dict(self._ringing())
+
+    def next_ring(self, alarm: dict) -> datetime | None:
+        """Return when an alarm rings next, counting a pending snooze."""
+        times = []
+        if snoozed := self._snoozed_until.get(alarm["id"]):
+            times.append(snoozed)
+        if alarm.get("enabled"):
+            hour, minute = map(int, alarm["time"].split(":"))
+            if regular := self._calculate_next_trigger(
+                hour, minute, alarm.get("repeat_days")
+            ):
+                times.append(regular)
+        return min(times) if times else None
+
+    def upcoming(self) -> list[tuple[datetime, dict]]:
+        """Return (next ring, alarm) for every alarm that will ring, soonest first."""
+        result = []
+        for alarm in self.alarms():
+            if (when := self.next_ring(alarm)) is not None:
+                result.append((when, alarm))
+        result.sort(key=lambda item: item[0])
+        return result
+
+    async def async_add_alarm(
+        self,
+        name: str,
+        time: str,
+        repeat_days: list[str] | None = None,
+        sound: str | None = None,
+        media_player: str | None = None,
+    ) -> dict:
+        """Store and schedule a new alarm."""
+        alarm_id = self.storage.add_alarm(
+            name=name,
+            time=time,
+            repeat_days=repeat_days,
+            sound=sound,
+            media_player=media_player,
+        )
+        alarm = self.storage.get_alarm(alarm_id)
+        await self._schedule_alarm(alarm)
+        self._notify()
+        return alarm
 
     async def stop(self):
         """Stop the alarm manager and cancel all scheduled alarms."""
@@ -71,6 +132,7 @@ class AlarmManager:
         for timer_cancel in self._snooze_timers.values():
             timer_cancel()
         self._snooze_timers.clear()
+        self._snoozed_until.clear()
 
         # Silence anything still ringing and give the LED ring back
         await self.async_stop_all_ringing("unloaded")
@@ -174,6 +236,7 @@ class AlarmManager:
         # (the next ring of a repeating alarm) alone.
         if snoozed:
             self._snooze_timers.pop(alarm_id, None)
+            self._snoozed_until.pop(alarm_id, None)
         elif cancel := self._scheduled_timers.pop(alarm_id, None):
             cancel()  # no-op when it fired, stops a pending one otherwise
 
@@ -200,6 +263,16 @@ class AlarmManager:
                 "media_player": effective_media_player,
                 "name": alarm_name,
             }
+            self.hass.bus.async_fire(
+                EVENT_ALARM_RINGING,
+                {
+                    "alarm_id": alarm_id,
+                    "name": alarm_name,
+                    "time": alarm.get("time"),
+                    "media_player": effective_media_player,
+                    "snoozed": snoozed,
+                },
+            )
 
             # Play alarm sound
             await self._play_alarm_sound(alarm_sound, media_player_override=alarm_media_player)
@@ -224,19 +297,18 @@ class AlarmManager:
             await self._schedule_auto_dismiss(alarm_id)
 
             # A snooze is a repeat of a ring that was already handled below
-            if snoozed:
-                return
-
-            # If it's a one-time alarm, disable it
-            if not alarm.get("repeat_days"):
-                self.storage.toggle_alarm(alarm_id, False)
-                _LOGGER.info("Disabled one-time alarm %d", alarm_id)
-            else:
-                # Reschedule repeating alarm for next occurrence
-                await self._schedule_alarm(alarm)
+            if not snoozed:
+                if not alarm.get("repeat_days"):
+                    # One-time alarm, disable it
+                    self.storage.toggle_alarm(alarm_id, False)
+                    _LOGGER.info("Disabled one-time alarm %d", alarm_id)
+                else:
+                    # Reschedule repeating alarm for next occurrence
+                    await self._schedule_alarm(alarm)
 
         except Exception as e:
             _LOGGER.error("Error triggering alarm %d: %s", alarm_id, e)
+        self._notify()
 
     async def async_stop_ringing(self, alarm_id: int, reason: str) -> dict | None:
         """Stop one ringing alarm. Returns its ringing info, or None."""
@@ -249,6 +321,10 @@ class AlarmManager:
             return None
 
         _LOGGER.info("Alarm %d stopped (%s)", alarm_id, reason)
+        self.hass.bus.async_fire(
+            EVENT_ALARM_STOPPED,
+            {"alarm_id": alarm_id, "name": info.get("name"), "reason": reason},
+        )
         config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
         media_player = info.get("media_player") or config_data.get(CONF_MEDIA_PLAYER)
         if media_player:
@@ -273,6 +349,7 @@ class AlarmManager:
             _LOGGER.warning("Could not dismiss notification: %s", e)
 
         await self.led.release(f"alarm_{alarm_id}")
+        self._notify()
         return info
 
     async def async_stop_all_ringing(self, reason: str) -> list[int]:
@@ -285,8 +362,6 @@ class AlarmManager:
 
     async def async_snooze_ringing(self, minutes: int) -> list[int]:
         """Silence the ringing alarms and ring them again after a while."""
-        from homeassistant.helpers.event import async_call_later
-
         snoozed = []
         for alarm_id in list(self._ringing()):
             info = await self.async_stop_ringing(alarm_id, "snoozed")
@@ -307,7 +382,10 @@ class AlarmManager:
             self._snooze_timers[alarm_id] = async_call_later(
                 self.hass, minutes * 60, _ring_again
             )
+            self._snoozed_until[alarm_id] = dt_util.now() + timedelta(minutes=minutes)
             snoozed.append(alarm_id)
+        if snoozed:
+            self._notify()
         return snoozed
 
     async def async_delete_alarms(self, alarm_ids: list[int]) -> int:
@@ -320,7 +398,9 @@ class AlarmManager:
                 cancel()
             if cancel := self._snooze_timers.pop(alarm_id, None):
                 cancel()
+            self._snoozed_until.pop(alarm_id, None)
             await self.async_stop_ringing(alarm_id, "deleted")
+        self._notify()
         return deleted
 
     async def _play_alarm_sound(self, sound: str | None, media_player_override: str | None = None):
@@ -434,8 +514,6 @@ class AlarmManager:
 
     async def _schedule_auto_dismiss(self, alarm_id: int):
         """Schedule automatic dismissal of a ringing alarm."""
-        from homeassistant.helpers.event import async_call_later
-
         # Get auto-dismiss duration from config or use default
         config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
         auto_dismiss_minutes = config_data.get(
@@ -468,3 +546,4 @@ class AlarmManager:
         alarms = self.storage.get_enabled_alarms()
         for alarm in alarms:
             await self._schedule_alarm(alarm)
+        self._notify()

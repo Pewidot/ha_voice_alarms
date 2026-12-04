@@ -154,6 +154,130 @@
         "blink": "Blink",
         "pulse": "Pulse"
       }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_alarm": {
+        "name": "Next alarm",
+        "state_attributes": {
+          "alarms": {
+            "name": "Alarms"
+          },
+          "alarm_id": {
+            "name": "Alarm ID"
+          },
+          "alarm_name": {
+            "name": "Alarm name"
+          }
+        }
+      },
+      "next_timer": {
+        "name": "Next timer",
+        "state_attributes": {
+          "timers": {
+            "name": "Timers"
+          },
+          "timer_id": {
+            "name": "Timer ID"
+          },
+          "timer_name": {
+            "name": "Timer name"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "ringing": {
+        "name": "Alarm ringing",
+        "state_attributes": {
+          "alarms": {
+            "name": "Alarms"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "set_alarm": {
+      "name": "Set alarm",
+      "description": "Sets a new alarm.",
+      "fields": {
+        "time": {
+          "name": "Time",
+          "description": "When the alarm rings."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the alarm."
+        },
+        "repeat_days": {
+          "name": "Repeat on",
+          "description": "Days the alarm repeats on. Leave empty for a one-time alarm."
+        },
+        "sound": {
+          "name": "Sound",
+          "description": "Leave empty for the sound from the settings."
+        },
+        "media_player": {
+          "name": "Speaker",
+          "description": "Leave empty for the default speaker."
+        }
+      }
+    },
+    "delete_alarm": {
+      "name": "Delete alarm",
+      "description": "Deletes alarms by ID or name, or all of them. A ringing alarm stops.",
+      "fields": {
+        "alarm_id": {
+          "name": "Alarm ID",
+          "description": "ID from the attributes of the next alarm sensor."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Deletes every alarm whose name contains this text."
+        },
+        "all": {
+          "name": "All alarms",
+          "description": "Deletes all alarms."
+        }
+      }
+    },
+    "stop_alarm": {
+      "name": "Stop alarm",
+      "description": "Stops all ringing alarms."
+    },
+    "snooze_alarm": {
+      "name": "Snooze alarm",
+      "description": "Stops all ringing alarms and rings them again later.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "Leave empty for the snooze time from the settings."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Voice Alarm Assistant is not loaded."
+    },
+    "alarm_not_found": {
+      "message": "No alarm matches \"{query}\"."
+    },
+    "delete_what": {
+      "message": "Choose an alarm ID, a name, or all alarms."
     }
   }
 }

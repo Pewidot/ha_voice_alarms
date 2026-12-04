@@ -154,6 +154,130 @@
         "blink": "Blinken",
         "pulse": "Pulsieren"
       }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Montag",
+        "tue": "Dienstag",
+        "wed": "Mittwoch",
+        "thu": "Donnerstag",
+        "fri": "Freitag",
+        "sat": "Samstag",
+        "sun": "Sonntag"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_alarm": {
+        "name": "Nächster Wecker",
+        "state_attributes": {
+          "alarms": {
+            "name": "Wecker"
+          },
+          "alarm_id": {
+            "name": "Wecker-ID"
+          },
+          "alarm_name": {
+            "name": "Weckername"
+          }
+        }
+      },
+      "next_timer": {
+        "name": "Nächster Timer",
+        "state_attributes": {
+          "timers": {
+            "name": "Timer"
+          },
+          "timer_id": {
+            "name": "Timer-ID"
+          },
+          "timer_name": {
+            "name": "Timername"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "ringing": {
+        "name": "Wecker klingelt",
+        "state_attributes": {
+          "alarms": {
+            "name": "Wecker"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "set_alarm": {
+      "name": "Wecker stellen",
+      "description": "Stellt einen neuen Wecker.",
+      "fields": {
+        "time": {
+          "name": "Uhrzeit",
+          "description": "Wann der Wecker klingelt."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name des Weckers."
+        },
+        "repeat_days": {
+          "name": "Wiederholen am",
+          "description": "Tage, an denen der Wecker wiederholt wird. Leer lassen für einen einmaligen Wecker."
+        },
+        "sound": {
+          "name": "Ton",
+          "description": "Leer lassen für den Ton aus den Einstellungen."
+        },
+        "media_player": {
+          "name": "Lautsprecher",
+          "description": "Leer lassen für den Standard-Lautsprecher."
+        }
+      }
+    },
+    "delete_alarm": {
+      "name": "Wecker löschen",
+      "description": "Löscht Wecker nach ID oder Name oder alle. Ein klingelnder Wecker verstummt.",
+      "fields": {
+        "alarm_id": {
+          "name": "Wecker-ID",
+          "description": "ID aus den Attributen des Sensors Nächster Wecker."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Löscht jeden Wecker, dessen Name diesen Text enthält."
+        },
+        "all": {
+          "name": "Alle Wecker",
+          "description": "Löscht alle Wecker."
+        }
+      }
+    },
+    "stop_alarm": {
+      "name": "Wecker stoppen",
+      "description": "Stoppt alle klingelnden Wecker."
+    },
+    "snooze_alarm": {
+      "name": "Wecker schlummern",
+      "description": "Stoppt alle klingelnden Wecker und lässt sie später erneut klingeln.",
+      "fields": {
+        "minutes": {
+          "name": "Minuten",
+          "description": "Leer lassen für die Schlummerzeit aus den Einstellungen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Voice Alarm Assistant ist nicht geladen."
+    },
+    "alarm_not_found": {
+      "message": "Kein Wecker passt zu „{query}“."
+    },
+    "delete_what": {
+      "message": "Wähle eine Wecker-ID, einen Namen oder alle Wecker."
     }
   }
 }

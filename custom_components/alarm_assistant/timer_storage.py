@@ -3,6 +3,8 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
+from homeassistant.util import dt as dt_util
+
 logger = logging.getLogger(__name__)
 
 
@@ -40,7 +42,7 @@ class TimerStorage:
         timer_id = self._next_id
         self._next_id += 1
 
-        start_time = datetime.now()
+        start_time = dt_util.now()
         end_time = start_time + timedelta(seconds=duration_seconds)
 
         self._timers[timer_id] = {
@@ -154,12 +156,12 @@ class TimerStorage:
         if not timer or not timer["active"]:
             return None
 
-        remaining = (timer["end_time"] - datetime.now()).total_seconds()
+        remaining = (timer["end_time"] - dt_util.now()).total_seconds()
         return max(0, int(remaining))
 
     def cleanup_completed(self):
         """Remove completed/cancelled timers older than 1 hour."""
-        cutoff = datetime.now() - timedelta(hours=1)
+        cutoff = dt_util.now() - timedelta(hours=1)
         to_remove = [
             tid for tid, timer in self._timers.items()
             if not timer["active"] and timer["end_time"] < cutoff
