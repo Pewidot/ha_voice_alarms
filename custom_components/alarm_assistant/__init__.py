@@ -4,13 +4,15 @@ from .const import DOMAIN
 __all__ = ["DOMAIN"]
 
 import logging
+from pathlib import Path
 
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
 from .alarm_manager import AlarmManager
-from .const import ADDON_NAME
+from .const import ADDON_NAME, SOUNDS_URL_PATH
 from .llm_functions import cleanup_llm_functions, setup_llm_functions
 from .timer_manager import TimerManager
 
@@ -23,6 +25,17 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Voice Alarm Assistant integration."""
     hass.data.setdefault(DOMAIN, {})
     _LOGGER.info(f"Setting up {ADDON_NAME} integration")
+
+    # Serve the bundled sounds. HACS only installs custom_components, so
+    # sounds in /config/www would be missing after a HACS install.
+    if hass.http is not None:
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    SOUNDS_URL_PATH, str(Path(__file__).parent / "sounds"), True
+                )
+            ]
+        )
     return True
 
 

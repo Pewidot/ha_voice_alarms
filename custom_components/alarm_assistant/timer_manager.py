@@ -3,7 +3,8 @@ import logging
 
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_ALARM_VOLUME, CONF_MEDIA_PLAYER, CONF_TIMER_SOUND, DOMAIN
+from .const import CONF_MEDIA_PLAYER, DOMAIN
+from .sound import async_play_sound
 from .timer_storage import TimerStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ class TimerManager:
             return
 
         timer_name = timer["name"]
-        timer_sound = timer.get("sound", "default")
+        timer_sound = timer.get("sound")
         timer_media_player = timer.get("media_player")
 
         _LOGGER.info("Timer completed: %d (%s)", timer_id, timer_name)
@@ -59,57 +60,12 @@ class TimerManager:
         except Exception as e:
             _LOGGER.error("Error triggering timer %d: %s", timer_id, e)
 
-    async def _play_timer_sound(self, sound: str, media_player_override: str | None = None):
+    async def _play_timer_sound(self, sound: str | None, media_player_override: str | None = None):
         """Play the timer sound using a media player."""
         config_data = self.hass.data.get(DOMAIN, {}).get("config", {})
         media_player = media_player_override or config_data.get(CONF_MEDIA_PLAYER)
-        volume = config_data.get(CONF_ALARM_VOLUME, 0.5)
-
-        if not media_player:
-            _LOGGER.warning("No media player configured for timer sounds")
-            return
-
         try:
-            # Get custom file path if sound is "custom"
-            if sound == "custom":
-                custom_path = config_data.get("custom_sound_path")
-                if custom_path:
-                    sound_file = custom_path
-                else:
-                    sound_file = "/local/alarm_sounds/custom.mp3"
-            else:
-                # Map sound names to file paths
-                sound_map = {
-                    "default": "/local/alarm_sounds/default.mp3",
-                    "gentle": "/local/alarm_sounds/gentle.mp3",
-                    "beep": "/local/alarm_sounds/beep.mp3",
-                    "chime": "/local/alarm_sounds/chime.mp3",
-                    "bell": "/local/alarm_sounds/bell.mp3",
-                }
-                sound_file = sound_map.get(sound, sound_map["default"])
-
-            # Set volume
-            await self.hass.services.async_call(
-                "media_player",
-                "volume_set",
-                {"entity_id": media_player, "volume_level": volume},
-                blocking=True,
-            )
-
-            # Play sound
-            await self.hass.services.async_call(
-                "media_player",
-                "play_media",
-                {
-                    "entity_id": media_player,
-                    "media_content_id": sound_file,
-                    "media_content_type": "music",
-                },
-                blocking=False,
-            )
-
-            _LOGGER.info("Playing timer sound: %s on %s", sound, media_player)
-
+            await async_play_sound(self.hass, sound, media_player)
         except Exception as e:
             _LOGGER.error("Error playing timer sound: %s", e)
 

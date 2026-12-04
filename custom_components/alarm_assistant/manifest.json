@@ -6,7 +6,9 @@
     "@Pewidot"
   ],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": [
+    "http"
+  ],
   "documentation": "https://github.com/Pewidot/ha_voice_alarms",
   "integration_type": "service",
   "iot_class": "local_push",

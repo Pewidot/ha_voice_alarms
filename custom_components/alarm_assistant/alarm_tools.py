@@ -40,7 +40,7 @@ class SetAlarmTool(llm.Tool):
             ): [str],
             vol.Optional(
                 "sound",
-                description="Optional alarm sound. Options: default, gentle, beep, chime, bell",
+                description="Only set this when the user asks for a specific sound. Options: gentle, beep, chime, bell, custom. Leave it out to use the sound chosen in the settings.",
             ): str,
             vol.Optional(
                 "media_player",
@@ -83,7 +83,7 @@ class SetAlarmTool(llm.Tool):
         time_str = tool_input.tool_args["time"]
         name = tool_input.tool_args["name"]
         repeat_days = tool_input.tool_args.get("repeat_days")
-        sound = tool_input.tool_args.get("sound", "default")
+        sound = tool_input.tool_args.get("sound")
         media_player = tool_input.tool_args.get("media_player")
 
         _LOGGER.info("Setting alarm: %s at %s", name, time_str)

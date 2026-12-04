@@ -29,6 +29,7 @@ CONF_ALARM_ENABLED = "alarm_enabled"
 CONF_ALARM_SOUND = "alarm_sound"
 CONF_ALARM_VOLUME = "alarm_volume"
 CONF_MEDIA_PLAYER = "media_player_entity"
+CONF_CUSTOM_SOUND_PATH = "custom_sound_path"
 
 # Service defaults
 SERVICE_DEFAULTS = {
@@ -46,6 +47,18 @@ ALARM_SOUNDS = [
     "bell",
     "custom",
 ]
+
+# The built-in sounds ship with the integration and are served by Home
+# Assistant at SOUNDS_URL_PATH, so no files have to be copied to /config/www.
+SOUNDS_URL_PATH = f"/{DOMAIN}/sounds"
+SOUND_FILES = {
+    "default": "default.mp3",
+    "gentle": "gentle.mp3",
+    "beep": "beep.mp3",
+    "chime": "chime.mp3",
+    "bell": "bell.mp3",
+}
+LEGACY_CUSTOM_SOUND = "/local/alarm_sounds/custom.mp3"
 
 # Timer constants
 CONF_TIMER_ENABLED = "timer_enabled"

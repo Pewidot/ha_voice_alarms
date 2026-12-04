@@ -22,7 +22,7 @@ class TimerStorage:
         self,
         name: str,
         duration_seconds: int,
-        sound: str = "default",
+        sound: str | None = None,
         media_player: str | None = None,
     ) -> tuple[int, datetime]:
         """

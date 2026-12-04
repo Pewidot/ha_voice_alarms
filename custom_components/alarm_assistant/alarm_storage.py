@@ -56,7 +56,7 @@ class AlarmStorage:
         name: str,
         time: str,
         repeat_days: list[str] | None = None,
-        sound: str = "default",
+        sound: str | None = None,
         media_player: str | None = None,
     ) -> int:
         """

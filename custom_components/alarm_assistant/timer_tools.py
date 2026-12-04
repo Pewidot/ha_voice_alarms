@@ -39,7 +39,7 @@ class SetTimerTool(llm.Tool):
             ): str,
             vol.Optional(
                 "sound",
-                description="Optional timer completion sound. Options: default, gentle, beep, chime, bell, custom",
+                description="Only set this when the user asks for a specific sound. Options: gentle, beep, chime, bell, custom. Leave it out to use the sound chosen in the settings.",
             ): str,
             vol.Optional(
                 "media_player",
@@ -78,7 +78,7 @@ class SetTimerTool(llm.Tool):
         duration_minutes = tool_input.tool_args["duration_minutes"]
         duration_seconds = tool_input.tool_args.get("duration_seconds", 0)
         name = tool_input.tool_args["name"]
-        sound = tool_input.tool_args.get("sound", "default")
+        sound = tool_input.tool_args.get("sound")
         media_player = tool_input.tool_args.get("media_player")
 
         total_seconds = (duration_minutes * 60) + duration_seconds
