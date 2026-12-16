@@ -21,6 +21,7 @@ from .const import (
 from .led import KIND_ALARM, LedController
 from .ringing import async_keep_ringing, satellite_busy
 from .sound import async_play_sound
+from .volume import async_acquire, async_release
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -272,6 +273,13 @@ class AlarmManager:
                 },
             )
 
+            # Raise the volume before the sound starts. Done first so the
+            # speaker is already loud when it plays the first note.
+            if effective_media_player:
+                await async_acquire(
+                    self.hass, effective_media_player, f"alarm_{alarm_id}"
+                )
+
             # Play alarm sound
             await self._play_alarm_sound(alarm_sound, media_player_override=alarm_media_player)
 
@@ -335,6 +343,8 @@ class AlarmManager:
                 )
             except Exception as e:
                 _LOGGER.warning("Could not stop media player %s: %s", media_player, e)
+            # Give the speaker the volume it had before the alarm
+            await async_release(self.hass, media_player, f"alarm_{alarm_id}")
 
         try:
             await self.hass.services.async_call(

@@ -17,6 +17,7 @@ from .led import KIND_TIMER, LedController
 from .ringing import async_keep_ringing
 from .sound import async_play_sound
 from .timer_storage import TimerStorage
+from .volume import async_acquire, async_release
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -108,6 +109,11 @@ class TimerManager:
                 {"entity_id": info["media_player"]},
                 blocking=False,
             )
+        # Give the speaker the volume it had before the timer
+        if info and info.get("media_player"):
+            await async_release(
+                self.hass, info["media_player"], f"timer_{timer_id}"
+            )
         if notify and info is not None:
             self._notify()
 
@@ -142,6 +148,9 @@ class TimerManager:
 
             # Ring (sound and LED) until stopped, at most for the set time
             self._ringing[timer_id] = {"name": timer_name, "media_player": media_player}
+            # Raise the volume before the sound starts
+            if media_player:
+                await async_acquire(self.hass, media_player, f"timer_{timer_id}")
             await self._play_timer_sound(timer_sound, media_player_override=timer_media_player)
             holder = f"timer_{timer_id}"
             await self.led.acquire(holder, KIND_TIMER, media_player)

@@ -25,6 +25,7 @@ from .llm_functions import cleanup_llm_functions, setup_llm_functions
 from .services import async_setup_services
 from .timer_manager import TimerManager
 from .voice import async_setup_voice
+from .volume import async_release_all
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -98,6 +99,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     timer_manager = hass.data[DOMAIN].get("timer_manager")
     if timer_manager:
         await timer_manager.stop()
+
+    # Give every speaker back the volume it had before it rang
+    await async_release_all(hass)
 
     _update_voice(hass, None)
 

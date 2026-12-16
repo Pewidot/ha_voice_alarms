@@ -13,7 +13,6 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
     CONF_ALARM_SOUND,
-    CONF_ALARM_VOLUME,
     CONF_CUSTOM_SOUND_PATH,
     CONF_TIMER_SOUND,
     DOMAIN,
@@ -79,7 +78,11 @@ async def async_play_sound(
     media_player: str | None,
     kind: str = "alarm",
 ) -> str | None:
-    """Set the volume and play a sound. Returns the URL that was sent."""
+    """Play a sound. Returns the URL that was sent.
+
+    The volume is raised before the first ring, by volume.async_acquire, so
+    that restarting the sound while it rings keeps the volume it reached.
+    """
     if not media_player:
         _LOGGER.warning(
             "No media player for the sound. Set one in the integration options"
@@ -87,17 +90,6 @@ async def async_play_sound(
         return None
 
     url = resolve_sound_url(hass, sound, kind)
-    volume = _config(hass).get(CONF_ALARM_VOLUME, SERVICE_DEFAULTS[CONF_ALARM_VOLUME])
-
-    try:
-        await hass.services.async_call(
-            "media_player",
-            "volume_set",
-            {"entity_id": media_player, "volume_level": volume},
-            blocking=True,
-        )
-    except Exception as err:  # noqa: BLE001 - some players have no volume control
-        _LOGGER.debug("Could not set volume on %s: %s", media_player, err)
 
     await hass.services.async_call(
         "media_player",
