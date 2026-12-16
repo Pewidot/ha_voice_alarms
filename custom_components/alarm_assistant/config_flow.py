@@ -32,6 +32,7 @@ from .const import (
     CONF_TIMER_LED_MODE,
     CONF_TIMER_SOUND,
     CONF_VOICE_COMMANDS,
+    CONF_VOLUME_MODE,
     DEFAULT_AUTO_DISMISS_DURATION,
     DEFAULT_LED_BRIGHTNESS,
     DEFAULT_LED_COLOR,
@@ -39,9 +40,11 @@ from .const import (
     DEFAULT_SNOOZE_DURATION,
     DEFAULT_TIMER_LED_COLOR,
     DEFAULT_TIMER_LED_DURATION,
+    DEFAULT_VOLUME_MODE,
     DOMAIN,
     LED_MODES,
     SERVICE_DEFAULTS,
+    VOLUME_MODES,
 )
 
 SECTION_ALARMS = "alarms"
@@ -60,6 +63,16 @@ def _sound_selector() -> selector.SelectSelector:
         selector.SelectSelectorConfig(
             options=ALARM_SOUNDS,
             translation_key="sound",
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
+def _volume_mode_selector() -> selector.SelectSelector:
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=VOLUME_MODES,
+            translation_key="volume_mode",
             mode=selector.SelectSelectorMode.DROPDOWN,
         )
     )
@@ -146,6 +159,9 @@ def build_schema(values: dict[str, Any], new_entry: bool = False) -> vol.Schema:
 
     sound = vol.Schema(
         {
+            vol.Required(
+                CONF_VOLUME_MODE, default=get(CONF_VOLUME_MODE, DEFAULT_VOLUME_MODE)
+            ): _volume_mode_selector(),
             vol.Required(
                 CONF_ALARM_VOLUME,
                 default=float(

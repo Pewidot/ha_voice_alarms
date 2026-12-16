@@ -42,11 +42,13 @@
           "sound": {
             "name": "Sonido",
             "data": {
+              "volume_mode": "Modo de volumen",
               "alarm_volume": "Volumen",
               "custom_sound_path": "Archivo de sonido propio"
             },
             "data_description": {
-              "alarm_volume": "Volumen de alarmas y temporizadores, de 0 a 1.",
+              "volume_mode": "Fijo usa el volumen de abajo. Progresivo empieza al 30 % y sube hasta el 100 % mientras suena la alarma o el temporizador.",
+              "alarm_volume": "Volumen de alarmas y temporizadores, de 0 a 1. El volumen que tenía el altavoz antes vuelve cuando termina la sonada.",
               "custom_sound_path": "Se usa con el sonido «Archivo propio». Una ruta como /local/sounds/alarma.mp3 (archivo en /config/www/sounds) o una URL completa."
             }
           },
@@ -116,11 +118,13 @@
           "sound": {
             "name": "Sonido",
             "data": {
+              "volume_mode": "Modo de volumen",
               "alarm_volume": "Volumen",
               "custom_sound_path": "Archivo de sonido propio"
             },
             "data_description": {
-              "alarm_volume": "Volumen de alarmas y temporizadores, de 0 a 1.",
+              "volume_mode": "Fijo usa el volumen de abajo. Progresivo empieza al 30 % y sube hasta el 100 % mientras suena la alarma o el temporizador.",
+              "alarm_volume": "Volumen de alarmas y temporizadores, de 0 a 1. El volumen que tenía el altavoz antes vuelve cuando termina la sonada.",
               "custom_sound_path": "Se usa con el sonido «Archivo propio». Una ruta como /local/sounds/alarma.mp3 (archivo en /config/www/sounds) o una URL completa."
             }
           },
@@ -172,6 +176,12 @@
         "fri": "Viernes",
         "sat": "Sábado",
         "sun": "Domingo"
+      }
+    },
+    "volume_mode": {
+      "options": {
+        "fixed": "Fijo",
+        "progressive": "Progresivo (30 % a 100 %)"
       }
     }
   },

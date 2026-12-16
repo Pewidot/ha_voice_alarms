@@ -42,11 +42,13 @@
           "sound": {
             "name": "Sound",
             "data": {
+              "volume_mode": "Volume mode",
               "alarm_volume": "Volume",
               "custom_sound_path": "Custom sound file"
             },
             "data_description": {
-              "alarm_volume": "Volume for alarms and timers, from 0 to 1.",
+              "volume_mode": "Fixed plays at the volume below. Progressive starts at 30 % and rises to 100 % while the alarm or timer rings.",
+              "alarm_volume": "Volume for alarms and timers, from 0 to 1. The volume the speaker had before comes back when the ringing stops.",
               "custom_sound_path": "Used for the sound \"Custom file\". A path like /local/sounds/wake.mp3 (file in /config/www/sounds) or a full URL."
             }
           },
@@ -116,11 +118,13 @@
           "sound": {
             "name": "Sound",
             "data": {
+              "volume_mode": "Volume mode",
               "alarm_volume": "Volume",
               "custom_sound_path": "Custom sound file"
             },
             "data_description": {
-              "alarm_volume": "Volume for alarms and timers, from 0 to 1.",
+              "volume_mode": "Fixed plays at the volume below. Progressive starts at 30 % and rises to 100 % while the alarm or timer rings.",
+              "alarm_volume": "Volume for alarms and timers, from 0 to 1. The volume the speaker had before comes back when the ringing stops.",
               "custom_sound_path": "Used for the sound \"Custom file\". A path like /local/sounds/wake.mp3 (file in /config/www/sounds) or a full URL."
             }
           },
@@ -172,6 +176,12 @@
         "fri": "Friday",
         "sat": "Saturday",
         "sun": "Sunday"
+      }
+    },
+    "volume_mode": {
+      "options": {
+        "fixed": "Fixed",
+        "progressive": "Progressive (30 % to 100 %)"
       }
     }
   },

@@ -35,6 +35,7 @@ TARGET_PROMPT = (
 CONF_ALARM_ENABLED = "alarm_enabled"
 CONF_ALARM_SOUND = "alarm_sound"
 CONF_ALARM_VOLUME = "alarm_volume"
+CONF_VOLUME_MODE = "volume_mode"
 CONF_MEDIA_PLAYER = "media_player_entity"
 CONF_CUSTOM_SOUND_PATH = "custom_sound_path"
 
@@ -44,6 +45,17 @@ SERVICE_DEFAULTS = {
     CONF_ALARM_SOUND: "default",
     CONF_MEDIA_PLAYER: None,
 }
+
+# Volume of the speaker an alarm or a timer rings on. The volume it had
+# before the first ring is put back when the ringing stops.
+VOLUME_MODE_FIXED = "fixed"
+VOLUME_MODE_PROGRESSIVE = "progressive"
+VOLUME_MODES = [VOLUME_MODE_FIXED, VOLUME_MODE_PROGRESSIVE]
+DEFAULT_VOLUME_MODE = VOLUME_MODE_FIXED
+VOLUME_RAMP_START = 0.3  # share of the maximum volume, progressive mode
+VOLUME_RAMP_END = 1.0
+VOLUME_RAMP_DURATION = 30  # seconds from VOLUME_RAMP_START to VOLUME_RAMP_END
+VOLUME_RAMP_STEP = 2  # seconds between two volume steps
 
 # Alarm sound options
 ALARM_SOUNDS = [
