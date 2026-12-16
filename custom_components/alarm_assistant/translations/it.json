@@ -42,11 +42,13 @@
           "sound": {
             "name": "Suono",
             "data": {
+              "volume_mode": "Modalità volume",
               "alarm_volume": "Volume",
               "custom_sound_path": "File audio personale"
             },
             "data_description": {
-              "alarm_volume": "Volume di sveglie e timer, da 0 a 1.",
+              "volume_mode": "Fisso usa il volume qui sotto. Progressivo parte dal 30 % e sale al 100 % mentre la sveglia o il timer suona.",
+              "alarm_volume": "Volume di sveglie e timer, da 0 a 1. Il volume che l'altoparlante aveva prima torna quando la suoneria finisce.",
               "custom_sound_path": "Usato per il suono «File personale». Un percorso come /local/sounds/sveglia.mp3 (file in /config/www/sounds) o un URL completo."
             }
           },
@@ -116,11 +118,13 @@
           "sound": {
             "name": "Suono",
             "data": {
+              "volume_mode": "Modalità volume",
               "alarm_volume": "Volume",
               "custom_sound_path": "File audio personale"
             },
             "data_description": {
-              "alarm_volume": "Volume di sveglie e timer, da 0 a 1.",
+              "volume_mode": "Fisso usa il volume qui sotto. Progressivo parte dal 30 % e sale al 100 % mentre la sveglia o il timer suona.",
+              "alarm_volume": "Volume di sveglie e timer, da 0 a 1. Il volume che l'altoparlante aveva prima torna quando la suoneria finisce.",
               "custom_sound_path": "Usato per il suono «File personale». Un percorso come /local/sounds/sveglia.mp3 (file in /config/www/sounds) o un URL completo."
             }
           },
@@ -172,6 +176,12 @@
         "fri": "Venerdì",
         "sat": "Sabato",
         "sun": "Domenica"
+      }
+    },
+    "volume_mode": {
+      "options": {
+        "fixed": "Fisso",
+        "progressive": "Progressivo (30 % a 100 %)"
       }
     }
   },

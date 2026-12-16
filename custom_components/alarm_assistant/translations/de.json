@@ -42,11 +42,13 @@
           "sound": {
             "name": "Ton",
             "data": {
+              "volume_mode": "Lautstärke-Modus",
               "alarm_volume": "Lautstärke",
               "custom_sound_path": "Eigene Tondatei"
             },
             "data_description": {
-              "alarm_volume": "Lautstärke für Wecker und Timer, von 0 bis 1.",
+              "volume_mode": "Fest spielt mit der Lautstärke unten. Ansteigend beginnt bei 30 % und steigt während des Klingelns auf 100 %.",
+              "alarm_volume": "Lautstärke für Alarme und Timer, von 0 bis 1. Die vorherige Lautstärke des Lautsprechers kommt zurück, wenn das Klingeln endet.",
               "custom_sound_path": "Wird für den Ton „Eigene Datei“ genutzt. Ein Pfad wie /local/sounds/wecker.mp3 (Datei in /config/www/sounds) oder eine vollständige URL."
             }
           },
@@ -116,11 +118,13 @@
           "sound": {
             "name": "Ton",
             "data": {
+              "volume_mode": "Lautstärke-Modus",
               "alarm_volume": "Lautstärke",
               "custom_sound_path": "Eigene Tondatei"
             },
             "data_description": {
-              "alarm_volume": "Lautstärke für Wecker und Timer, von 0 bis 1.",
+              "volume_mode": "Fest spielt mit der Lautstärke unten. Ansteigend beginnt bei 30 % und steigt während des Klingelns auf 100 %.",
+              "alarm_volume": "Lautstärke für Alarme und Timer, von 0 bis 1. Die vorherige Lautstärke des Lautsprechers kommt zurück, wenn das Klingeln endet.",
               "custom_sound_path": "Wird für den Ton „Eigene Datei“ genutzt. Ein Pfad wie /local/sounds/wecker.mp3 (Datei in /config/www/sounds) oder eine vollständige URL."
             }
           },
@@ -172,6 +176,12 @@
         "fri": "Freitag",
         "sat": "Samstag",
         "sun": "Sonntag"
+      }
+    },
+    "volume_mode": {
+      "options": {
+        "fixed": "Fest",
+        "progressive": "Ansteigend (30 % bis 100 %)"
       }
     }
   },

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 import logging
 
@@ -10,8 +11,15 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     CONF_ALARM_VOLUME,
+    CONF_VOLUME_MODE,
+    DEFAULT_VOLUME_MODE,
     DOMAIN,
     SERVICE_DEFAULTS,
+    VOLUME_MODE_PROGRESSIVE,
+    VOLUME_RAMP_DURATION,
+    VOLUME_RAMP_END,
+    VOLUME_RAMP_START,
+    VOLUME_RAMP_STEP,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -23,6 +31,7 @@ class RingingVolume:
 
     saved: float | None
     holders: set[str] = field(default_factory=set)
+    ramp: asyncio.Task | None = None
 
 
 def _config(hass: HomeAssistant) -> dict:
@@ -86,16 +95,51 @@ async def async_acquire(
             "No volume reported by %s, its volume cannot be restored", media_player
         )
 
-    volumes[media_player] = RingingVolume(saved=saved, holders={holder})
+    entry = RingingVolume(saved=saved, holders={holder})
+    volumes[media_player] = entry
+
+    mode = _config(hass).get(CONF_VOLUME_MODE, DEFAULT_VOLUME_MODE)
+    if mode == VOLUME_MODE_PROGRESSIVE:
+        await async_set_volume(hass, media_player, VOLUME_RAMP_START)
+        entry.ramp = hass.async_create_background_task(
+            _async_ramp(hass, media_player, entry), f"{DOMAIN}_volume_ramp"
+        )
+        return
 
     fixed = _config(hass).get(CONF_ALARM_VOLUME, SERVICE_DEFAULTS[CONF_ALARM_VOLUME])
     await async_set_volume(hass, media_player, float(fixed))
 
 
+async def _async_ramp(
+    hass: HomeAssistant, media_player: str, entry: RingingVolume
+) -> None:
+    """Step the volume up from the starting level to the maximum."""
+    steps = max(1, round(VOLUME_RAMP_DURATION / VOLUME_RAMP_STEP))
+    span = VOLUME_RAMP_END - VOLUME_RAMP_START
+    try:
+        for step in range(1, steps + 1):
+            await asyncio.sleep(VOLUME_RAMP_STEP)
+            if not entry.holders:
+                return
+            level = VOLUME_RAMP_START + span * step / steps
+            await async_set_volume(hass, media_player, level)
+    finally:
+        entry.ramp = None
+
+
 async def _async_restore(
     hass: HomeAssistant, media_player: str, entry: RingingVolume
 ) -> None:
-    """Give the speaker the volume it had before."""
+    """Stop the ramp and give the speaker the volume it had before."""
+    if entry.ramp is not None:
+        entry.ramp.cancel()
+        try:
+            # Wait for the step in flight, so it cannot raise the volume
+            # again after the restore below.
+            await entry.ramp
+        except asyncio.CancelledError:
+            pass
+        entry.ramp = None
     if entry.saved is not None:
         await async_set_volume(hass, media_player, entry.saved)
 

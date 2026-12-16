@@ -15,6 +15,7 @@ Alarms and timers for Home Assistant voice assistants, with or without an AI. En
 - Rings on the satellite you talked to and lights up its LED ring.
 - Sensors, events and actions, so alarms show up on dashboards and can start automations.
 - Five built-in sounds or your own file.
+- A fixed volume or a progressive one, from 30 % up to 100 %. The speaker gets back the volume it had before once the ringing stops.
 
 ## Install
 
@@ -90,12 +91,14 @@ Open **Settings → Devices & services → Voice Alarm Assistant → Configure**
 | General | Alarms on/off, Timers on/off, Voice commands without AI, Default speaker |
 | Alarms | Sound, snooze time, stop ringing after |
 | Timers | Sound, how long a finished timer rings |
-| Sound | Volume, custom sound file |
+| Sound | Volume mode, volume, custom sound file |
 | LED ring | LED entity, brightness, use for alarms and timers, color and effect (solid, blink, pulse) for each |
 
 **Timers** are off for new setups because Home Assistant has its own voice timers. Turn them on if you want timers with the sounds and LED of this integration. Timer sentences such as "Set a timer for 5 minutes" then go to this integration instead of Home Assistant's timers. A finished timer rings until you say "Stop" or until **Timer rings for** has passed.
 
 **Custom sound file** takes a path like `/local/sounds/wake.mp3` for a file in `/config/www/sounds`, or a full URL. It is used when the sound is set to **Custom file**.
+
+**Volume mode** decides how loud the speaker is while an alarm rings or a timer ends. **Fixed** plays at the volume from the setting. **Progressive** starts at 30 % and rises to 100 % in about 30 seconds, so a timer next to you does not start at full blast and an alarm you sleep through gets louder. In both modes the speaker gets back the volume it had before the ringing started, so nothing stays loud afterwards. This needs the speaker to report its volume; speakers without volume control keep their own volume.
 
 ## Automations and dashboards
 

@@ -42,11 +42,13 @@
           "sound": {
             "name": "Son",
             "data": {
+              "volume_mode": "Mode de volume",
               "alarm_volume": "Volume",
               "custom_sound_path": "Fichier son personnel"
             },
             "data_description": {
-              "alarm_volume": "Volume des alarmes et des minuteurs, de 0 à 1.",
+              "volume_mode": "Fixe joue au volume ci-dessous. Progressif démarre à 30 % et monte jusqu'à 100 % pendant que l'alarme ou le minuteur sonne.",
+              "alarm_volume": "Volume des alarmes et des minuteurs, de 0 à 1. Le volume que l'enceinte avait avant revient quand la sonnerie s'arrête.",
               "custom_sound_path": "Utilisé pour le son « Fichier personnel ». Un chemin comme /local/sounds/reveil.mp3 (fichier dans /config/www/sounds) ou une URL complète."
             }
           },
@@ -116,11 +118,13 @@
           "sound": {
             "name": "Son",
             "data": {
+              "volume_mode": "Mode de volume",
               "alarm_volume": "Volume",
               "custom_sound_path": "Fichier son personnel"
             },
             "data_description": {
-              "alarm_volume": "Volume des alarmes et des minuteurs, de 0 à 1.",
+              "volume_mode": "Fixe joue au volume ci-dessous. Progressif démarre à 30 % et monte jusqu'à 100 % pendant que l'alarme ou le minuteur sonne.",
+              "alarm_volume": "Volume des alarmes et des minuteurs, de 0 à 1. Le volume que l'enceinte avait avant revient quand la sonnerie s'arrête.",
               "custom_sound_path": "Utilisé pour le son « Fichier personnel ». Un chemin comme /local/sounds/reveil.mp3 (fichier dans /config/www/sounds) ou une URL complète."
             }
           },
@@ -172,6 +176,12 @@
         "fri": "Vendredi",
         "sat": "Samedi",
         "sun": "Dimanche"
+      }
+    },
+    "volume_mode": {
+      "options": {
+        "fixed": "Fixe",
+        "progressive": "Progressif (30 % à 100 %)"
       }
     }
   },
